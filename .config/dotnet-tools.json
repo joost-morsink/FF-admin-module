@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "assemblyanalyzer.tool": {
+      "version": "0.5.0-preview.20261030194521",
+      "commands": ["asma"]
+    },
+    "bitwizards.knowledge.cli": {
+      "version": "0.8.0-preview.20261030194521",
+      "commands": ["ks"]
+    },
+    "giki.tool": {
+      "version": "0.7.0-preview.20261030194545",
+      "commands": ["giki"]
+    }
+  }
+}
