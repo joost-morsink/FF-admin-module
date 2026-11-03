@@ -1,9 +1,10 @@
 # The documentation pipeline as plain commands, so that any CI tool can run the same steps:
 #   dotnet build            the code
 #   asma analyze            the code as triples      (wiki/.giki/code.ttl)
-#   giki rdf-export         the wiki as triples      (wiki/.giki/wiki.ttl)
-#   giki zip                the site, and the validations: wiki/.giki/validations/Export.ks is the export script
-#                           of the wiki, which giki runs (a failed verify is exit code 3, the zip is written all the same)
+#   giki export --loose     the package {name}.giki.zip (metadata.json, export.ttl, site/) and next to it
+#                           {name}.zip (the site) and {name}.ttl (the wiki as triples). Also the validations:
+#                           wiki/.giki/validations/Export.ks is the export script of the wiki, which giki runs
+#                           (a failed verify is exit code 3, the output is written all the same)
 # `ks` is in the tool manifest for the editor and for running single scripts (`dotnet tool run ks run ...`);
 # `ks run` on the validation scripts alone is not a step: they need the `export` variable that only giki gives.
 # Exit codes of the tools (decision 014): 0 ok, 1 the tool failed, 2 the command could not be carried out,
@@ -11,7 +12,7 @@
 # Run scripts/Install-Tools.ps1 once before.
 param(
   [string]$Configuration = "Release",
-  [string]$Output = "$PSScriptRoot/../site/wiki.zip"
+  [string]$Output = "$PSScriptRoot/../dist/wiki.giki.zip"
 )
 $ErrorActionPreference = "Stop"
 
@@ -34,8 +35,7 @@ try {
     Step "dotnet tool restore" { dotnet tool restore }
     Step "dotnet build" { dotnet build "src/web/FfAdmin.sln" -c $Configuration }
     Step "asma analyze" { dotnet tool run asma analyze "src/web/FfAdmin.sln" --configuration $Configuration > (Join-Path $giki "code.ttl") }
-    Step "giki rdf-export" { dotnet tool run giki rdf-export -l -g $wiki -o (Join-Path $giki "wiki.ttl") }
-    Step "giki zip" { New-Item -ItemType Directory -Force (Split-Path $Output) | Out-Null; dotnet tool run giki zip -l -g $wiki -o $Output }
+    Step "giki export" { New-Item -ItemType Directory -Force (Split-Path $Output) | Out-Null; dotnet tool run giki export -l -g $wiki -o $Output }
 }
 finally {
     Pop-Location

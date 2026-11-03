@@ -38,9 +38,9 @@ eventtypes = code | extract {
     ?f rdfs:label ?lbl 
 } 
  
-meta = eventtypes | filter_labels("^META")
-dona = eventtypes | filter_labels("^DONA")
-conv = eventtypes | filter_labels("^CONV")
+meta = eventtypes | filter_labels("^META_")
+dona = eventtypes | filter_labels("^DONA_")
+conv = eventtypes | filter_labels("^CONV_")
 
 verify meta is not empty message "There are no META_* events declared."
 verify dona is not empty message "There are no DONA_* events declared."

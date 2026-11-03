@@ -42,8 +42,10 @@ verify y ask { ex:a rdfs:label "A"@en }
 - Turtle-like: `s p o ; p2 o2 , o3 .`, `a` = rdf:type. Literals: `"x"`, `"x"@nl`, `"1"^^xsd:integer`, `1`, `1.5`, `true`. A bare word is an error: quote strings.
 - Variables `?x`. Blank nodes `_:e`, `[ p o ]`. Blank nodes have no stable name across statements; use `mint` when you need a nameable node.
 - `mint name(args)`: deterministic IRI from the args (`urn:mint:name:hash`). Variables allowed only inside templates; elsewhere args must be concrete. Makes `infer` idempotent.
-- Pattern parts: triples (predicate may be a property path `p/q`, `p|q`, `^p`, `p*`, `p+`, `p?`), `from (expr) { ... }`, `not { }`, `optional { }`, `{ } or { }`, `filter (SPARQL expr)`.
-- Reserved in patterns: filter, from, not, optional, or, mint, each, has.
+- Pattern parts: triples (predicate may be a property path `p/q`, `p|q`, `^p`, `p*`, `p+`, `p?`), `from (expr) { ... }`, `not { }`, `optional { }`, `{ } or { }`, `filter (SPARQL expr)`, `bind (SPARQL expr as ?x)`, `aggregate (...) by (?vars) { pattern }`.
+- `bind (?a + 1 as ?b)`: raw SPARQL expression text, like `filter`; `?b` is usable in the rest of the pattern and in the templates.
+- `aggregate (count(?o) as ?n, max(?d) as ?latest) by (?s) { ?s p ?o . ... }`: a grouped sub-select (`count`, `sum`, `min`, `max`, `avg`, `sample`, `group_concat`; each ends in `as ?name`). Only the `by` and `as` variables are visible outside the block. A group that matches nothing gives NO row, so no triple derives from it (a count of 0 never shows); without `by` all matches are one group and there is exactly one result, a count of 0 included. Use it for cardinality rules: `infer { ?s ex:n ?n } where { aggregate (count(?o) as ?n) by (?s) { ?s ex:part ?o } }`, then `verify` on `ex:n`.
+- Reserved in patterns: filter, from, not, optional, or, mint, each, has, bind, aggregate. `bind(`, `aggregate(` and `filter(` are lexical: a function with such a name cannot be defined or called, so rename it.
 - A template triple whose variable is unbound is skipped; wrap in a template `optional { }` for all-or-none.
 
 ## verify
@@ -62,11 +64,12 @@ Failed verifies are reported (not thrown); unknown variables/functions and synta
 - Directives before statements; `@fun ... } .` ends with a dot.
 - `extract` loses everything not in the template.
 - Fix unknown-term warnings by checking the spelling against the vocabulary rather than silencing them.
-- Namespaces are under `http://bit-wizards.nl/` and end in `/` (e.g. `http://bit-wizards.nl/arch/`); 
+- Namespaces are under `http://bit-wizards.nl/` and end in `/` (e.g. `http://bit-wizards.nl/arch/`).
+- Arithmetic and string work is `bind`; there is no iteration or conditional beyond what SPARQL expressions and `aggregate` give (recursion only through functions).
 
 ## Configuration
 `ks.config.json` (or `.giki/ks.config.json`, `.giki/config.json`) is found by walking up from the script; the first folder with one wins, nothing is merged. Comments and trailing commas are allowed. Paths are relative to the file.
-Keys: `sources` (names for `load`), `vocabularies`, `prefixes`, `execute` (scripts run before every script: the preamble), `variables`, `wiki.base`, and for Giki `export` / `imports`.
+Keys: `sources` (names for `load`), `vocabularies`, `prefixes`, `execute` (scripts run before every script: the preamble), `variables`, and for Giki `wiki` (`base`, `name`, `version`), `export` / `imports`. The VS Code extensions need both *Knowledge Script* and *Giki* installed to know the Giki parts (the variable `wiki`, the Giki prefixes, `.giki/config.json`).
 
 ## ks CLI
 ```sh
@@ -89,7 +92,11 @@ Check `ks --help` for options not listed here.
 - `@base` is the page, so `<#d>` is an anchor on the page. `load "x.ttl"` is relative to the page (leading `/` = wiki root). Nothing outside the wiki can be loaded.
 - Limits: 5 s per query, 20 s per script including preamble.
 - Strict mode checks diagram/archimate/plantuml terms: a typo like `diagram:contain` is a problem, not an empty diagram.
-- The `.giki` folder is not content: it holds `config.json`, `prelude.ks` and similar. Preamble = `execute` list; without a config file `.giki/prelude.ks` is used, with a config the `execute` list is the whole truth.
+- The `.giki` folder is not content: it holds `config.json`, `prelude.ks`, `flavor.css`, `authors.json`, `errors/` and similar. Preamble = `execute` list; without a config file `.giki/prelude.ks` is used, with a config the `execute` list is the whole truth.
+- **A wiki is where `.giki/` is.** A working tree (`--local`, a plain folder, the `local` revision) of a folder without a `.giki` folder is not read at all (it may be any big folder). `--assume-giki` on a `giki` command reads it as a wiki all the same (in the web: `Git:AssumeGiki=true`). Branches and tags are read from git and are not affected.
+- **Links:** `[text](wiki:/payments/refunds#part)` names a page by its IRI (path of the topmost wiki, mount paths included, no extension; `wiki:/payments/` is a folder's index) and becomes the relative link from the current page, in the web and in the zip. A page that is not there is a warning (source `link`, code `MissingPage`). `about:/` links are left alone. More link schemes can be added by registering another `ILinkTransformer` (applied in order).
+- **Templates** (`template.html`): `$nav$` is the navigation tree of the whole federation, `$nav-section$` the part the page is in; `${author}`, `${authors}`, `${created}`, `${modified}` come from git (explicit front matter wins; `git.metadata` switches it). Error pages are `.giki/errors/{status}.md` and `default.md`.
+- **Findings** (`validation:Finding`) say which wiki they are of with `validation:inWiki`; a parent's report holds the findings of all its children. The ready-made roll-up script is `.giki/examples/roll-up.ks` in the federation fixture of the Giki repo (findings per wiki).
 
 Examples:
 ````ks
@@ -121,13 +128,16 @@ Table vocabulary: `table:columns` (rdf:List), `table:rows`, per column `table:pr
 
 ## giki CLI
 ```sh
-giki zip [--revspec HEAD] [-o out.zip] [--local] [-g repo] [--problem-report f --problem-format ttl]
-giki export [-o x.giki.zip] [--no-site] [--loose] [--deterministic]   # package for importing wikis
-giki install ...                                                       # plugins
+giki zip [--revspec HEAD] [-o out.zip] [--local] [--assume-giki] [-g repo] [--sp subpath] [--problem-report f --problem-format ttl]
+giki export [-o x.giki.zip] [--no-site] [--loose] [--deterministic]   # package for importing wikis (plugin Giki.Rdf.Tool)
+giki rdf-export [-o wiki.ttl]                                          # the graph of the wiki as Turtle (plugin Giki.Rdf.Tool)
+giki ks-host -o giki-host.json                                         # the manifest the Giki VS Code extension gives to the ks one
+giki install --package Giki.Rdf.Tool                                   # plugins (--version to pin)
+giki plugins list
 ```
-Multi-value options (`--config`, `--set`) go AFTER the command. Exit codes: 0 ok, 1 crash, 2 command could not run (usage, bad revision, unwritable output), 3 content errors (output is still written).
-Federation: `imports` in config mounts child wikis; each child's export is a variable named by its import `name` in the parent's scripts. `wiki.base` (absolute IRI ending in `/`) is the wiki's identity.
-Check `giki zip --help` for options not listed here.
+Multi-value options (`--config`, `--set`) go AFTER the command. Exit codes (the same in `giki`, `ks` and `asma`): 0 ok, 1 crash, 2 command could not run (usage error, bad revision, unwritable output, a child wiki that cannot be prepared, a package that cannot be installed), 3 content errors (output is still written; `asma` does not use 3). Warnings never change the code. A pipeline: 0 continue, 3 fail but keep the artifacts and the report, 1 and 2 look at the log. `zip`, `export` and `rdf-export` create the folder of `-o`. Full reference: `Giki.Tool/CI.md` in the Giki repo.
+Federation: `imports` in config mounts child wikis; each child's export is a variable named by its import `name` in the parent's scripts. `wiki.base` (absolute IRI ending in `/`) is the wiki's identity. An import entry has `name` and where the child comes from: `repository` (+ `revision`), `path`, `local`, `artifact` (a `.giki.zip` on disk) or `url` (https, or http for localhost; give its `sha256`, otherwise it is downloaded again and whatever the server gives is mounted); plus `mount`, `pages`, `flavor`, `nav`. `sha256` is the hash of the whole zip.
+Check `giki zip --help` for options not listed here. `asma analyze` takes a solution, project or folder and writes the code graph (`code.ttl`) to standard output.
 
 ## Workflow when asked to write ks
 1. Find the config (`ks.config.json` / `.giki/`) and the existing vocabularies and prelude before inventing prefixes or functions.
