@@ -126,3 +126,9 @@
         | infer { ?t table:rows ?e }
            where { ?e ff:description ?d . ?t a table:Table }
 } .
+
+@fun filter_labels this(?str) {
+    filter_labels = this
+        | extract { ?f rdfs:label ?lbl }
+        where { filter(regex(?lbl,?str)) }
+}.

@@ -28,6 +28,25 @@ Event types are typically prefixed to indicate their business process category:
 | DONA   | Events related to the [donation process](./donation)                                    |
 | CONV   | Events for [conversion day](./conversion_day)                                           |
 
+```val/ks
+# Validates that there are indeed event types with the specified prefixes in the table above.
+
+@include "events/Module.ks".
+
+eventtypes = code | extract { 
+    <clr:/Common/FfAdmin.Common/EventType> arch:hasField ?f. 
+    ?f rdfs:label ?lbl 
+} 
+ 
+meta = eventtypes | filter_labels("^META")
+dona = eventtypes | filter_labels("^DONA")
+conv = eventtypes | filter_labels("^CONV")
+
+verify meta is not empty message "There are no META_* events declared."
+verify dona is not empty message "There are no DONA_* events declared."
+verify conv is not empty message "There are no CONV_* events declared."
+```
+
 ## Types
 
 ```val/ks

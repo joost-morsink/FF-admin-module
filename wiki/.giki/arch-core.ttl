@@ -33,7 +33,8 @@ arch:GenericTypeDefinition a owl:Class ; rdfs:subClassOf arch:Type ; rdfs:label 
 arch:GenericType a owl:Class ; rdfs:subClassOf arch:Type ; rdfs:label "Generic type" ;
     rdfs:comment "A constructed generic type, e.g. List<string>." .
 arch:TypeArgument a owl:Class ; rdfs:label "Type argument" .
-arch:TypeParameter a owl:Class ; rdfs:label "Type parameter" .
+arch:TypeParameter a owl:Class ; rdfs:subClassOf arch:Type ; rdfs:label "Type parameter" ;
+    rdfs:comment "The placeholder of a generic type or method, e.g. T in List<T>. It is a type: it can be the type of a property, a field or a parameter, a return type, or a type argument." .
 arch:Layer a owl:Class ; rdfs:label "Layer" .
 arch:Domain a owl:Class ; rdfs:label "Domain" .
 arch:Modifier a owl:Class ; rdfs:label "Modifier" ; rdfs:comment "A modifier that can be applied to a type or member through arch:modifier." .
