@@ -179,6 +179,7 @@ skinparam component {
 
 _A data flow graph for all the models._ 
 
+
 ## Caching
 
 When a model is requested, the calculator minimizes computation by leveraging cached results.

@@ -23,7 +23,7 @@ This ensures that charities receive the correct payments and that the platform m
 
 ## Structure
 
-The model is keyed by charity and currency.
+The model is keyed by charity and contains a [Money Bag value](../money_bag).
 Each entry contains:
 
 - Charity identifier

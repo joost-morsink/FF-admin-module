@@ -145,7 +145,7 @@ The cash in process manages the flow of donations into investment options and in
 These steps are usually executed right after each other.
 Enter indicates the state change of unentered donations to entered donations, which means they're going to participate in the [investment option](./option) from that moment on.
 Invest is a step that allows the administration of the transfer of monetary funds from the cash part to the invested part of the investment option.
-The investment option's [worth](./worth) is not modified by this step.
+The investment option's total [worth](./models/option_worths) is not modified by this step, although its components are influenced.
 
 Users may follow the [in process checklist](./guides/in_process)
 
@@ -159,7 +159,8 @@ The out process supports the cashflow of invested funds out of the investment op
 
 These steps are usually executed right after each other.
 Liquidate is a step that allows the administration of the transfer of monetary funds from the invested part to the cash part of the investment option.
-The investment option's [worth](./worth) is not modified by this step.
+The investment option's total [worth](./models/option_worths) is not modified by this step, although its components are influenced.
+
 Exit indicates the transfer of monetary funds out of the investment option for [allocation](./allocation) to [charities](./charity).
 
 Users may follow the [out process checklist](./guides/out_process)

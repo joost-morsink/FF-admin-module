@@ -25,7 +25,7 @@ This approach supports:
 - Full auditability for compliance and reporting
 - Scenario testing and branching for analysis
 - Reconstruction of any state at any point in history
-- Transparency for [donors](./donors), [charities](./charity), and administrators
+- Transparency for [donors](./donor), [charities](./charity), and administrators
 
 Complete history is a foundational capability for building trust and accountability in the [Give for Good](./index) platform.
 

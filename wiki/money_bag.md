@@ -6,6 +6,10 @@ difficulty: medium
 
 # Money bag
 
+```val/ks
+verify code ask { <clr:/Calculator/FfAdmin.Calculator/MoneyBag> a arch:Struct }
+```
+
 A money bag is a technical data structure designed to hold amounts of money in multiple currencies.
 It supports arithmetic addition, automatically grouping and summing amounts by currency.
 

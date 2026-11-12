@@ -34,8 +34,8 @@ Push-Location $root
 try {
     Step "dotnet tool restore" { dotnet tool restore }
     Step "dotnet build" { dotnet build "src/web/FfAdmin.sln" -c $Configuration }
-    Step "asma analyze" { dotnet tool run asma analyze "src/web/FfAdmin.sln" --configuration $Configuration > (Join-Path $giki "code.ttl") }
-    Step "giki export" { New-Item -ItemType Directory -Force (Split-Path $Output) | Out-Null; dotnet tool run giki export -l -g $wiki -o $Output }
+    Step "asma analyze" { asma analyze "src/web/FfAdmin.sln" --configuration $Configuration > (Join-Path $giki "code.ttl") }
+    Step "giki export" { New-Item -ItemType Directory -Force (Split-Path $Output) | Out-Null; giki export -l -g $wiki -o $Output }
 }
 finally {
     Pop-Location

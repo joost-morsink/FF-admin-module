@@ -1,6 +1,6 @@
 @prefix arch: <http://bit-wizards.nl/arch/> .
 @prefix s: <http://schema.org/> .
-@prefix ff: <http://val.giveforgood.world/> .
+@prefix ff: <http://giveforgood.world/ff/> .
 
 # Fetch all classes that implement the IModel interface and mark obsolete models.
 models = code 

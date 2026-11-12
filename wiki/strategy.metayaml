@@ -18,7 +18,7 @@
   layer: Strategy
   type: Capability
   caption: Donating
-  url: donation#making-a-donation
+  url: donation#donation-process
   realizes:
   - to: motivation#donating
 "#payout":

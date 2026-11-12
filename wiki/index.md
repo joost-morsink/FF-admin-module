@@ -51,7 +51,7 @@ Profits are allocated by [allocation](./allocation) and transferred to the chari
 
 Key business processes include:
 
-- [Making a donation](./donation#making-a-donation)
+- [Making a donation](./donation#donation-process)
 - [Conversion day](./conversion_day)
   - [Cash in process](./conversion_day#cash-in-process)
   - [Cash out process](./conversion_day#cash-out-process)
@@ -89,7 +89,7 @@ $motivation;
 >rectangle Platform as "Give for good donation platform" {
     $strategy u $motivation;
 >}
->url for Platform is [[platform]]
+>url for Platform is [[./platform]]
 ```
 
 ## Stakeholders
@@ -151,4 +151,29 @@ $roles;
 $roles d $processes;
 $processes d $sites;
 website u 2 roles#web_admin;
+```
+
+---
+
+```val/ks
+
+pagelinks = wiki 
+  | extract { 
+      optional { ?p s:mentions ?q } .
+      optional { ?q a ?t }  . 
+      ?q a giki:Page 
+    }
+brokenlinks = wiki
+  | extract { ?p s:mentions ?q }
+    where { 
+      ?p a giki:Page . 
+      not { ?q a s:WebPage } . 
+      not { ?q a s:WebPageElement } .
+      not { ?q a s:MediaObject } .
+      not { ?q a s:WebPage }
+    }
+ 
+verify pagelinks each { ?p a giki:Page } has { [] s:mentions ?p }
+  message "Nothing links to page {?p}"
+verify brokenlinks is empty message "{?object} is a broken link on page {?subject}"
 ```

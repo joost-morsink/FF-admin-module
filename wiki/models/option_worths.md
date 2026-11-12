@@ -99,7 +99,7 @@ Registers a new option with no linked donations and zero invested and cash amoun
 
 ### CONV_ENTER
 
-This [mega event](../model-partition#mega_event) checks `UnenteredDonations` for donations with an `ExecuteTimestamp` earlier than the event's timestamp.
+This [mega event](../model_partition#mega-event) checks `UnenteredDonations` for donations with an `ExecuteTimestamp` earlier than the event's timestamp.
 These donations are moved from `UnenteredDonations` and assigned an ownership [share](../share) in the investment option.
 The total amount of these donations is transferred into the cash part of the option.
 
@@ -114,7 +114,7 @@ Indicates a liquidation of stocks, transferring part of the invested amount to c
 
 ### CONV_EXIT
 
-Indicates withdrawal of funds for payout to [charities](../charities).
+Indicates withdrawal of funds for payout to [charities](../charity).
 Only affects the cash part of the option.
 
 > **Assumption:** [`CONV_EXIT`](../events/CONV_EXIT) always immediately follows a [`CONV_LIQUIDATE`](../events/CONV_LIQUIDATE), assuming no stock price change in between.

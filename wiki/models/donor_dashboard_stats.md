@@ -46,7 +46,7 @@ For dashboard display, the following per-donation fields are shown:
 
 ## Relationships
 
-- Aggregates data from: [Donations](./donations), [Donation Records](./donation_records), [Allocations](./allocation), [Transfers](./transfer), [Payouts](./payout)
+- Aggregates data from: [Donations](./donations), [Donation Records](./donation_records), [Allocations](./allocations), Transfers.
 - Used by: [Donor Dashboard](../donor_dashboard)
 
 ## Example

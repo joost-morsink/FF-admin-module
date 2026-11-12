@@ -1,6 +1,9 @@
 {
+    "plantuml": {
+        "server": "http://localhost:8016/"
+    },
     "wiki": {
-        "base": "http://giveforgood.world/wiki/"
+        "base": "wiki://giveforgood.world/"
     },
     "execute": [
         "./prelude.ks",

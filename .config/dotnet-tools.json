@@ -3,16 +3,25 @@
   "isRoot": true,
   "tools": {
     "assemblyanalyzer.tool": {
-      "version": "0.5.0-preview.20261030194521",
-      "commands": ["asma"]
+      "version": "0.6.1-preview.20261106100900",
+      "commands": [
+        "asma"
+      ],
+      "rollForward": false
     },
     "bitwizards.knowledge.cli": {
-      "version": "0.9.0",
-      "commands": ["ks"]
+      "version": "0.11.0-preview.20261106100900",
+      "commands": [
+        "ks"
+      ],
+      "rollForward": false
     },
     "giki.tool": {
-      "version": "0.7.0",
-      "commands": ["giki"]
+      "version": "0.9.0-preview.20261106123721",
+      "commands": [
+        "giki"
+      ],
+      "rollForward": false
     }
   }
 }

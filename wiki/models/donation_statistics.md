@@ -1,10 +1,10 @@
 ---
-title: Model Donations Statistics
+title: Model Donation Statistics
 author: J.W. Morsink
 about: clr:/Calculator/FfAdmin.Calculator/DonationStatistics
 ---
 
-# Model DonationsStatistics
+# Model DonationStatistics
 
 This model aggregates statistics for all donations, grouped by currency, including amounts, worth, allocations, and transfers.
 
@@ -18,7 +18,7 @@ The model is a dictionary mapping currency codes to statistics:
 
 ```plantuml
 @startyaml
-DonationsStatistics:
+DonationStatistics:
   {Currency}:
     Amount: Total donated amount (decimal)
     Worth: Current worth of donations (decimal)

@@ -21,8 +21,14 @@
             optional { ?p rdfs:label ?lbl . } }
             where { not { ?p arch:modifier arch:Static } }
 
-    verify props each { [arch:hasProperty ?p] . optional { ?p rdfs:label ?lbl . } } has { from(assumptions) { [arch:hasProperty ?p ] } } message "Property `{?lbl|?p}` is not documented"
-    verify assumptions each { [arch:hasProperty ?p] } has { from(props) { [arch:hasProperty ?p ] } } message "{?p} does not exist"
+    verify props 
+        each { [arch:hasProperty ?p] . optional { ?p rdfs:label ?lbl . } }
+        has { from(assumptions) { [arch:hasProperty ?p ] } } 
+        message "Property `{?lbl|?p}` is not documented"
+    verify assumptions 
+        each { [arch:hasProperty ?p] } 
+        has { from(props) { [arch:hasProperty ?p ] } } 
+        message "{?p} does not exist"
     
     check_event_properties = {}
 

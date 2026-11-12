@@ -65,3 +65,18 @@ The admin module is built around an [event-sourced architecture](https://martinf
   - The [auto importer](./auto_import) module ingests donation and charity data, converting them into events for processing by the admin module.
 
 This architecture enables robust auditing, flexible scenario management, and efficient state computation for the Give for Good platform.
+
+
+## Azure Function projects
+
+The assemblies that make up the Azure function apps, derived from the code:
+
+```table/ks
+table = code
+    | infer { <#t> table:rows ?a }
+      where { ?a a arch:Assembly ; arch:referencesAssembly <clr:/Microsoft.Azure.Functions.Worker> }
+    | assert {
+        <#t> a table:Table ; rdfs:label "Azure Function projects" ;
+             table:columns [ rdfs:label "Assembly" ; table:property rdfs:label ] .
+      }
+```

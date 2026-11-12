@@ -5,4 +5,4 @@
 @include "Requirements.ks" .
 
 # nothing is added to or removed from the export (the pages and the problems); the script is here for the checks
-export = export | extract { ?s ?p ?o }
+export = {}
