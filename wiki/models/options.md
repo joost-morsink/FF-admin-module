@@ -22,3 +22,9 @@ BadYearFraction: The fraction guaranteed to be paid out every year
 @endyaml
 ```
 
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/Options>)
+```

@@ -30,3 +30,10 @@ Partitioning on donor id allows for:
 - Simplified scaling as donor count increases
 
 This partitioned information is used to calculate statistics for the [`DonorDashboardStats` model](./donor_dashboard_stats) and the [donor dashboard](../donor_dashboard).
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/Donors2>)
+```

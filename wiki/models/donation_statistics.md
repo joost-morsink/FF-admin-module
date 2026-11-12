@@ -40,3 +40,10 @@ DonationStatistics:
 
 - Each event affecting donations (new, cancel, transfer, exit) updates the relevant statistics per currency.
 - Used for dashboards and reports.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/DonationStatistics>)
+```

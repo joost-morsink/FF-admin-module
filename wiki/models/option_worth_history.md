@@ -64,3 +64,9 @@ The following events trigger updates in the option worth history:
 - [`PRICE_INFO`](../events/PRICE_INFO)
 - [`CONV_INCREASE_CASH`](../events/CONV_INCREASE_CASH)
 
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/OptionWorthHistory>)
+```

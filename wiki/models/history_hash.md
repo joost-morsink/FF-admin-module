@@ -30,4 +30,3 @@ This approach ensures that each possible history sequence produces a unique hash
 The HistoryHash model is used in the context of AUDIT events to verify the integrity of the event sequence.
 By storing the computed history hash with each AUDIT event, it becomes possible to detect any tampering or reordering of events.
 This mechanism provides a cryptographically secure audit trail, ensuring that the sequence of events can be trusted and independently validated.
-

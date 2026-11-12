@@ -70,3 +70,9 @@ The ideal value is adjusted upward to reflect the inflation correction.
 Other events affect the option's worth in terms of 'profit' and use the reinvestment fraction.
 Both real and ideal valuations are adjusted, but by different amounts.
 
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/IdealOptionValuations>)
+```

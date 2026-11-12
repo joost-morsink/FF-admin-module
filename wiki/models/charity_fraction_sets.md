@@ -46,3 +46,10 @@ $$
 - Shares are updated when donations enter options, or when charity assignments change.
 - Actual fractions are calculated by dividing shares by the divisor from OptionWorths2; this ensures allocations are proportional to true ownership.
 - Used to drive allocation calculations and ensure financial correctness in payouts.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/CharityFractionSets>)
+```

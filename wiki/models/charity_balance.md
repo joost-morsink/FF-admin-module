@@ -39,3 +39,10 @@ CharityBalance:
 - The model is updated via event sourcing and is immutable.
 - Each allocation (exit) increases the aggregated balance; each transfer decreases it.
 - Used to validate that all amounts to transfer and payouts are consistent with the total charity balances in the system.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/CharityBalance>)
+```

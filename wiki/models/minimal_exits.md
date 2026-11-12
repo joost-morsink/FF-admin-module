@@ -39,3 +39,10 @@ Minimal exit amounts are calculated for the following events:
 This model is used to determine the minimal amount that should be exited during the [exit step](../conversion_day#cash-out-process) of the conversion day process.
 
 For this purpose, the exit must also be calculated for ([theoretical](../calculator#theories)) `PRICE_INFO` events.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/MinimalExits>)
+```

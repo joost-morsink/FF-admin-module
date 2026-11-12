@@ -47,3 +47,10 @@ Each entry contains:
 
 - It aggregates all relevant allocations and subtracts previous transfers.
 - Used to generate SEPA payment files and audit reports.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/AmountsToTransfer>)
+```

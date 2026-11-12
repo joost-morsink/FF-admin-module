@@ -61,5 +61,3 @@ For dashboard display, the following per-donation fields are shown:
 - Calculated on demand for dashboard display.
 - May be cached for performance.
 - Supports multi-currency reporting if needed.
-
-

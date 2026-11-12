@@ -36,4 +36,3 @@ NotExisting:
 
 - Ensures that every donation can be verified.
 - Enables validation of donation-related processes and import data.
-

@@ -30,3 +30,9 @@ The following events affect this model:
 * [`DONA_NEW`](../events/DONA_NEW): records a new donation.
 * [`DONA_CANCEL`](../events/DONA_CANCEL): removes a donation.
 
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/MonthlyDonations>)
+```

@@ -41,3 +41,10 @@ AuditHistory:
 - The model is updated via event sourcing and is immutable.
 - Hashes are computed using the HistoryHash model, ensuring cryptographic integrity.
 - Used for generating audit reports and exporting audit data for external verification.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/AuditHistory>)
+```

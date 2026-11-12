@@ -45,3 +45,10 @@ Negative amounts are used to represent cancellations or reversals.
 - Aggregates data for annual reports and charity statements.
 - Used for financial transparency and auditability.
 - Updated when donations are made, cancelled, or transferred.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/AggregatedDonationsAndTransfers>)
+```

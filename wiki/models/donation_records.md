@@ -36,4 +36,3 @@ The model is calculated by replaying relevant events:
 - The initial donation is recorded with its timestamp and amount.
 - For each event in the option's worth history (such as exits or liquidations), the donation's value and any allocations are updated.
 - Allocations are calculated proportionally based on the donation's share and the option's divisor at the time of the event.
-

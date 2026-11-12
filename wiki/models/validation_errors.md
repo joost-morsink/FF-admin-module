@@ -33,3 +33,10 @@ Typical validations include:
 - Referential integrity (e.g. referenced donations and charities must exist)
 
 If any validation fails, a validation error is recorded at the corresponding index, and event import is halted.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/ValidationErrors>)
+```

@@ -32,3 +32,9 @@ The charities model enables:
 - Linking donations and allocations to specific charities
 - Supporting reporting and transparency for donors and platform administrators
 
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/Charities>)
+```

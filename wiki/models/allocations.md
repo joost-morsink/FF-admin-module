@@ -43,3 +43,10 @@ Allocations:
 - Allocations are created when an option exits, using the current charity fraction set.
 - The model is updated via event sourcing and is immutable.
 - Each allocation is used to determine the amounts owed to charities, which are then transferred or rolled over to future payouts if not immediately paid.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/Allocations>)
+```

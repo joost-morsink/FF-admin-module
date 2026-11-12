@@ -47,3 +47,9 @@ Each donation entry contains the following fields:
 - Supports multiple currencies and charities.
 - Used for reporting, allocation, and payout calculations.
 
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/Donations2>)
+```

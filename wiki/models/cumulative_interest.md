@@ -46,3 +46,10 @@ $$
 $$
 
 This ratio gives the total growth (including compounding) over the interval for the option.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/CumulativeInterest>)
+```

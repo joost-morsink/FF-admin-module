@@ -138,3 +138,10 @@ Both invested and cash parts are present and used to update the model.
 ## Usage
 
 This model is used by the [`IdealOptionValuations` model](./ideal_option_valuations), which depends on the worth of investment options.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/OptionWorths2>)
+```
