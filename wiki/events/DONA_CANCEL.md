@@ -30,3 +30,10 @@ table = code | documented_event_table(common:CancelDonation, docs)
 ## Purpose
 
 This event ensures that donations can be revoked before they are executed, maintaining accurate records and compliance with direct debit regulations.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:CancelDonation)
+```

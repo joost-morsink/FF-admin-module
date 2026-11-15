@@ -35,3 +35,10 @@ table = code | documented_event_table(common:ConvEnter, docs)
 
 This event ensures that all donations are properly accounted for in the option and that ownership fractions are updated accordingly.
 It is a key step in the lifecycle of an investment option.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:ConvEnter)
+```

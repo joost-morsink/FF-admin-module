@@ -3,6 +3,8 @@
 @prefix eventtype: <clr:/Common/FfAdmin.Common/EventType/> .
 @prefix common: <clr:/Common/FfAdmin.Common/> .
 @prefix ff: <http://giveforgood.world/ff/> .
+@prefix diagram: <http://bit-wizards.nl/giki/diagram/> .
+@prefix plantuml: <http://bit-wizards.nl/giki/plantuml/> .
 
 @fun check_event this(?enum, ?class) {
     enum = this | extract { ?enum a arch:Field ;
@@ -11,7 +13,7 @@
         arch:inherits common:Event}
     verify enum is not empty message "Event type does not exist."
     verify class is not empty message "Event class does not exist."
-    check_event = {}
+    check_event = enum | merge class
 } .
 
 @fun check_event_properties this(?cls, assumptions) {
@@ -138,3 +140,71 @@
         | extract { ?f rdfs:label ?lbl }
         where { filter(regex(?lbl,?str)) }
 }.
+
+
+# The models that process an event, and the models that build on those: the diagram of what an event can affect.
+# A model processes an event when it, or a type nested in it (its processor), depends on the event class. A model builds on another
+# one when it depends on it. Everything comes from the code graph, so the diagram cannot drift from the code.
+@fun event_impact this(?evt) {
+    direct = this
+        | construct {
+            <urn:giki:impact> a diagram:Diagram ;
+                rdfs:label ?title ;
+                diagram:direction diagram:LeftToRight ;
+                diagram:contains ?evt, ?m ;
+                diagram:edge _:e .
+            ?evt a diagram:Node ;
+                rdfs:label ?el ;
+                diagram:shape plantuml:Queue .
+            ?m a diagram:Node ;
+                rdfs:label ?ml ;
+                diagram:shape diagram:Cylinder ;
+                diagram:link ?mp .
+            _:e diagram:source ?evt ;
+                diagram:target ?m .
+        } where {
+            ?evt rdfs:label ?el .
+            ?m a arch:Class ;
+                arch:inAssembly <clr:/Calculator> ;
+                rdfs:label ?ml ;
+                arch:implements [ a arch:GenericType ;
+                    arch:genericDefinition <clr:/Calculator.Core/FfAdmin.Calculator/IModel%601> ;
+                    arch:hasTypeArgument [ arch:typeArgumentType ?m ] ] .
+            ?mp <http://schema.org/about> ?m .
+            ?m arch:hasNestedType* ?t .
+            ?t arch:dependsOn ?evt .
+            bind (concat("Models affected by ", ?el) as ?title)
+        }
+
+    derived = this
+        | construct {
+            <urn:giki:impact> diagram:contains ?n ;
+                diagram:edge _:e .
+            ?n a diagram:Node ;
+                rdfs:label ?nl ;
+                diagram:shape diagram:Cylinder ;
+                diagram:link ?np .
+            _:e diagram:source ?m ;
+                diagram:target ?n ;
+                diagram:lineStyle diagram:Dashed .
+        } where {
+            ?m a arch:Class ;
+                arch:inAssembly <clr:/Calculator> ;
+                arch:implements [ a arch:GenericType ;
+                    arch:genericDefinition <clr:/Calculator.Core/FfAdmin.Calculator/IModel%601> ;
+                    arch:hasTypeArgument [ arch:typeArgumentType ?m ] ] .
+            ?m arch:hasNestedType* ?t .
+            ?t arch:dependsOn ?evt .
+            ?n a arch:Class ;
+                arch:inAssembly <clr:/Calculator> ;
+                rdfs:label ?nl ;
+                arch:implements [ a arch:GenericType ;
+                    arch:genericDefinition <clr:/Calculator.Core/FfAdmin.Calculator/IModel%601> ;
+                    arch:hasTypeArgument [ arch:typeArgumentType ?n ] ] .
+            ?np <http://schema.org/about> ?n .
+            ?n arch:hasNestedType* ?tmp . ?tmp arch:dependsOn ?m .
+            filter (?n != ?m)
+        }
+
+    event_impact = direct | merge derived
+} .

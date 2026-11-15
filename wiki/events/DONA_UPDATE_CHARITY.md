@@ -32,3 +32,10 @@ table = code | documented_event_table(common:UpdateCharityForDonation, docs)
 
 This event allows donors to redirect the profits of their donation to a different charity, ensuring flexibility and donor control.
 Although this process is supported by the backend, the frontend currently lacks the functionality to generate this event.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:UpdateCharityForDonation)
+```

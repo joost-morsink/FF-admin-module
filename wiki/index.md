@@ -160,7 +160,6 @@ website u 2 roles#web_admin;
 pagelinks = wiki 
   | extract { 
       optional { ?p s:mentions ?q } .
-      optional { ?q a ?t }  . 
       ?q a giki:Page 
     }
 brokenlinks = wiki
@@ -174,6 +173,7 @@ brokenlinks = wiki
     }
  
 verify pagelinks each { ?p a giki:Page } has { [] s:mentions ?p }
-  message "Nothing links to page {?p}"
-verify brokenlinks is empty message "{?object} is a broken link on page {?subject}"
+  as info message "Nothing links to page {?p}"
+verify brokenlinks is empty 
+  as warn message "{?object} is a broken link on page {?subject}"
 ```

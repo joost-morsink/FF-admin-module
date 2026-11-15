@@ -55,7 +55,10 @@
                     arch:hasTypeArgument [ arch:typeArgumentType ?u ] ] .
             ?up schema:about ?u .
             filter (?u != ?mdl)
-        }
+        } 
+        | assert  {   
+            ?mdl a diagram:Node ;
+            diagram:shape diagram:Cylinder . <urn:giki:impact> a diagram:Diagram ; diagram:contains ?mdl. }
 
     model_impact = events | merge models
 } .

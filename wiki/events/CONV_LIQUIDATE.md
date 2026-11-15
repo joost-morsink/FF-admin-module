@@ -35,3 +35,10 @@ table = code | documented_event_table(common:ConvLiquidate, docs)
 ## Purpose
 
 This event is essential for tracking the movement of funds within an investment option and ensuring that cash is available for future allocation and transfer.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:ConvLiquidate)
+```

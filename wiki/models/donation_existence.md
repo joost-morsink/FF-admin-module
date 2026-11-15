@@ -36,3 +36,10 @@ NotExisting:
 
 - Ensures that every donation can be verified.
 - Enables validation of donation-related processes and import data.
+
+## What feeds this model
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | model_impact(<clr:/Calculator/FfAdmin.Calculator/DonationExistence>)
+```

@@ -34,3 +34,10 @@ table = code | documented_event_table(common:ConvInvest, docs)
 ## Purpose
 
 This event is essential for tracking investments and maintaining accurate records of both invested and cash amounts for each option.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:ConvInvest)
+```

@@ -38,3 +38,10 @@ It is a key step in the payout lifecycle for investment options.
 
 Transfers to charities may be postponed due to minimum thresholds or transfer costs.
 Allocated amounts are tracked until they are eligible for transfer.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:ConvExit)
+```

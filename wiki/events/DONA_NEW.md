@@ -40,3 +40,10 @@ table = code | documented_event_table(common:NewDonation, docs)
 ## Purpose
 
 This event is essential for tracking donations, handling currency exchange, and maintaining accurate records of donor, charity, and option relationships.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:NewDonation)
+```

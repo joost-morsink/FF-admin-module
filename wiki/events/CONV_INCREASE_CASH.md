@@ -39,3 +39,10 @@ It ensures that the cash balance of an investment option is accurate and reflect
 
 * The `Option` field must be provided.
 * The `Amount` must not be negative.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:IncreaseCash)
+```

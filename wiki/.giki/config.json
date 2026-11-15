@@ -2,6 +2,9 @@
     "plantuml": {
         "server": "http://localhost:8016/"
     },
+    "mermaid": {
+        "server": "http://localhost:8017/"
+    },
     "wiki": {
         "base": "wiki://giveforgood.world/"
     },

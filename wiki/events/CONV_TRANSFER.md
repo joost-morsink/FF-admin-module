@@ -38,3 +38,10 @@ table = code | documented_event_table(common:ConvTransfer, docs)
 
 This event is essential for tracking the final movement of funds to charities.
 It ensures accurate records of all transfers, including those involving currency exchange.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:ConvTransfer)
+```

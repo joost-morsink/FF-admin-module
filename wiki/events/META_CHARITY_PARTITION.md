@@ -32,3 +32,10 @@ table = code | documented_event_table(common:CharityPartition, docs)
 
 This event allows flexible grouping of charities under a theme, enabling donations to be split according to specified partitions.
 It supports both composite themes and reverting to a single charity.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:CharityPartition)
+```

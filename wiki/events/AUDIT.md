@@ -43,3 +43,10 @@ Audit events enable:
 * Verification of the system's state and event history.
 * Detection of inconsistencies or tampering.
 * Potentially support regulatory or compliance requirements.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:Audit)
+```

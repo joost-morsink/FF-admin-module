@@ -34,3 +34,10 @@ table = code | documented_event_table(common:UpdateCharity, docs)
 ## Purpose
 
 This event is essential for keeping charity records up to date, especially for financial transactions and compliance.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:UpdateCharity)
+```

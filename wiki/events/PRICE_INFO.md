@@ -31,3 +31,11 @@ table = code | documented_event_table(common:PriceInfo, docs)
 ## Purpose
 
 This event is essential for keeping fund valuations up to date and for providing accurate historical data for option and donation worth.
+
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:PriceInfo)
+```

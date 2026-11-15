@@ -31,3 +31,10 @@ table = code | documented_event_table(common:NewCharity, docs)
 ## Purpose
 
 This event is essential for onboarding new charities and supporting donations made to them.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:NewCharity)
+```

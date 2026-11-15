@@ -35,3 +35,10 @@ table = code | documented_event_table(common:UpdateFractions, docs)
 ## Purpose
 
 This event is essential for updating how profits and minimum transfers are handled for an investment option.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:UpdateFractions)
+```

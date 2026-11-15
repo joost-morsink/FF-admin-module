@@ -38,3 +38,10 @@ table = code | documented_event_table(common:NewOption, docs)
 ## Purpose
 
 This event is essential for onboarding new investment options and defining how profits and minimum transfers are handled.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:NewOption)
+```

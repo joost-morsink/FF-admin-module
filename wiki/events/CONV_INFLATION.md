@@ -40,3 +40,10 @@ For example, a `2%` inflation is represented by a factor of `1.02`.
 ## Purpose
 
 This event allows the system to adjust valuations for inflation, ensuring fair and accurate profit calculations.
+
+## Impact
+
+```diagram/ks
+@include "Module.ks" .
+diagram = code | merge wiki | event_impact(common:ConvInflation)
+```
