@@ -8,6 +8,7 @@
     "wiki": {
         "base": "wiki://giveforgood.world/"
     },
+    "steps": ["./steps/ff.steps"],
     "execute": [
         "./prelude.ks",
         "./validations/Functions.ks"

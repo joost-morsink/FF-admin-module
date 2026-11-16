@@ -155,25 +155,4 @@ website u 2 roles#web_admin;
 
 ---
 
-```val/ks
-
-pagelinks = wiki 
-  | extract { 
-      optional { ?p s:mentions ?q } .
-      ?q a giki:Page 
-    }
-brokenlinks = wiki
-  | extract { ?p s:mentions ?q }
-    where { 
-      ?p a giki:Page . 
-      not { ?q a s:WebPage } . 
-      not { ?q a s:WebPageElement } .
-      not { ?q a s:MediaObject } .
-      not { ?q a s:WebPage }
-    }
- 
-verify pagelinks each { ?p a giki:Page } has { [] s:mentions ?p }
-  as info message "Nothing links to page {?p}"
-verify brokenlinks is empty 
-  as warn message "{?object} is a broken link on page {?subject}"
-```
+The rules that the documentation has to satisfy are on the page [Documentation rules](./validations).

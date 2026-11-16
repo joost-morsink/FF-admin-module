@@ -43,28 +43,3 @@
                 ?page s:about ?cls . 
                 ?page a giki:Page }
 } .
-
-@fun validate_page_references wiki(?page) {
-    pagelinks = wiki
-        | extract {
-            optional { ?p s:mentions ?page } .
-            optional { ?page a ?t }  .
-            ?page a giki:Page
-        }
-        
-    brokenlinks = wiki
-        | extract { ?page s:mentions ?q }
-        where {
-            ?page a giki:Page .
-            not { ?q a s:WebPage } .
-            not { ?q a s:WebPageElement } .
-            not { ?q a s:MediaObject } .
-            not { ?q a s:WebPage }
-        }
-
-    verify pagelinks each { ?p a giki:Page } has { [] s:mentions ?p }
-        message "Nothing links to page {?p}"
-    verify brokenlinks is empty 
-        message "{?object} is a broken link on page {?subject}"
-    validate_page_references = { }
-}.

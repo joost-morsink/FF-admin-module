@@ -1,0 +1,63 @@
+# The steps of the documentation rules of the wiki (see /validations). The graph that a rule looks at is in the variable `graph`;
+# "I look at every ..." (the built-in library) marks what is looked at, and a Then verifies each of them.
+# The functions that fetch from the code graph (fetch_events, fetch_models, ...) are in validations/Functions.ks.
+
+@prefix arch: <http://bit-wizards.nl/arch/> .
+@prefix s: <http://schema.org/> .
+@prefix ff: <http://giveforgood.world/ff/> .
+@prefix archimate: <http://bit-wizards.nl/arch/archimate/> .
+@prefix scn: <https://bit-wizards.nl/ns/scenario#> .
+
+# What the rules can call things, instead of their IRIs.
+type iri {
+    "event type"  arch:Class,
+    "model"       arch:Class,
+    "requirement" archimate:Requirement,
+    "capability"  archimate:Capability
+}
+
+Given "the event types of the code" {
+    graph = code | fetch_events() | fetch_related_documentation(wiki)
+}
+
+Given "the models of the code" {
+    graph = code | fetch_models() | fetch_related_attributes(code) | mark_obsolete() | fetch_related_documentation(wiki)
+}
+
+Then "each has a wiki page" {
+    verify graph
+        each { ?x a scn:Subject . optional { ?x rdfs:label ?label } }
+        has { ?page s:about ?x }
+        message "{?label} has no Wiki page! ({?x})"
+}
+
+Then "each has a wiki page or is obsolete" {
+    verify graph
+        each { ?x a scn:Subject . optional { ?x rdfs:label ?label } }
+        has { { ?page s:about ?x } or { ?x a ff:Obsolete } }
+        message "Model {?label} has no Wiki page! ({?x})"
+}
+
+Then "each is realized by a capability" {
+    verify graph
+        each { ?x a scn:Subject }
+        has { ?cap a archimate:Capability . ?cap archimate:realizes ?x }
+        message "{?x} is not realized by any capability."
+}
+
+Then "every page is linked from another page" {
+    verify graph each { ?p a giki:Page } has { [] s:mentions ?p }
+        message "Nothing links to page {?p}"
+}
+
+Then "no link is broken" {
+    broken = graph
+        | extract { ?p s:mentions ?q }
+          where {
+              ?p a giki:Page .
+              not { ?q a s:WebPage } .
+              not { ?q a s:WebPageElement } .
+              not { ?q a s:MediaObject }
+          }
+    verify broken is empty message "{?object} is a broken link on page {?subject}"
+}
