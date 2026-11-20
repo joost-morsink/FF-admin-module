@@ -7,21 +7,67 @@
 @prefix ff: <http://giveforgood.world/ff/> .
 @prefix archimate: <http://bit-wizards.nl/arch/archimate/> .
 @prefix scn: <https://bit-wizards.nl/ns/scenario#> .
+@prefix giki: <http://bit-wizards.nl/giki/> .
 
 # What the rules can call things, instead of their IRIs.
 type iri {
-    "event type"  arch:Class,
-    "model"       arch:Class,
+    "class"       arch:Class,
     "requirement" archimate:Requirement,
-    "capability"  archimate:Capability
+    "capability"  archimate:Capability,
+    "page"        s:WebPage
+}
+
+type archimate_relation_part {
+    "realized"  archimate:realizes,
+    "influenced"  archimate:influences,
+    "assigned"  archimate:assigns,
+    "composed"  archimate:composes,
+    "aggregated"  archimate:aggregates,
+    "specialized"  archimate:specializes,
+    "triggered"  archimate:triggers,
+    "accessed"  archimate:accesses,
+    "served"  archimate:serves,    
+}
+type archimate_relation {
+    "realizes"  archimate:realizes,
+    "influences"  archimate:influences,
+    "assigns"  archimate:assigns,
+    "composes"  archimate:composes,
+    "aggregates"  archimate:aggregates,
+    "specializes"  archimate:specializes,
+    "triggers"  archimate:triggers,
+    "accesses"  archimate:accesses,
+    "serves"  archimate:serves
 }
 
 Given "the event types of the code" {
-    graph = code | fetch_events() | fetch_related_documentation(wiki)
+    graph = code 
+        | fetch_events() 
+        | fetch_related_documentation(wiki)
 }
 
 Given "the models of the code" {
-    graph = code | fetch_models() | fetch_related_attributes(code) | mark_obsolete() | fetch_related_documentation(wiki)
+    graph = code 
+        | fetch_models()
+        | fetch_related_attributes(code) 
+        | mark_obsolete() 
+        | fetch_related_documentation(wiki)
+}
+
+When "I look at the links of the pages" {
+    graph = graph
+        | infer { ?x a scn:Subject }
+          where { ?y s:mentions ?x }
+}
+
+When "It is not obsolete" {
+    graph = graph 
+        | retract { ?x ?p ?y. } 
+          where { from(code) { 
+            ?x arch:hasAttributeApplication 
+                [arch:attributeType <clr:/System.Private.CoreLib/System/ObsoleteAttribute> ] } .
+            ?x ?p ?y .
+          }
 }
 
 Then "each has a wiki page" {
@@ -38,14 +84,33 @@ Then "each has a wiki page or is obsolete" {
         message "Model {?label} has no Wiki page! ({?x})"
 }
 
-Then "each is realized by a capability" {
+Then "each is {?r:archimate_relation_part} by a(n) {?c:iri}" {
     verify graph
         each { ?x a scn:Subject }
-        has { ?cap a archimate:Capability . ?cap archimate:realizes ?x }
-        message "{?x} is not realized by any capability."
+        has { ?cap a ?c . ?cap ?r ?x }
+        message "{?x} is not {?r} by any {?c}."
 }
 
-Then "every page is linked from another page" {
+Then "each is {?r:archimate_relation_part} by something" {
+    verify graph
+        each { ?x a scn:Subject }
+        has { ?cap ?r ?x }
+        message "{?x} is not {?r} by anything."
+}
+Then "each {?r:archimate_relation} a(n) {?c:iri}" {
+    verify graph
+        each { ?x a scn:Subject }
+        has { ?x ?r ?cap . ?cap a ?c }
+        message "{?x} does not {?r} any {?c}."
+}
+Then "each {?r:archimate_relation} something" {
+    verify graph
+        each { ?x a scn:Subject }
+        has { ?x ?r ?cap }
+        message "{?x} does not {?r} anything."
+}
+
+Then "it is linked from a(nother) page" {
     verify graph each { ?p a giki:Page } has { [] s:mentions ?p }
         message "Nothing links to page {?p}"
 }
@@ -60,4 +125,11 @@ Then "no link is broken" {
               not { ?q a s:MediaObject }
           }
     verify broken is empty message "{?object} is a broken link on page {?subject}"
+}
+
+Then "each is a valid link" {
+    verify graph 
+        each { ?x a scn:Subject }
+        has { {?x a s:WebPage} or {?x a s:WebPageElement}  or {?x a s:MediaObject} }
+        message "Link to page {?x} is broken"
 }

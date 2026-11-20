@@ -1,5 +1,0 @@
----
-title: Dummy
----
-
-# Dummy
