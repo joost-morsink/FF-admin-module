@@ -7,7 +7,7 @@ archimate:
   type: Actor
   triggers: 
   - to: make_donation
-    to: donation#donate
+  - to: donation#donate
   assigns:
   - to: website
     caption: uses
