@@ -3,7 +3,7 @@
 @prefix eventtype: <clr:/Common/FfAdmin.Common/EventType/> .
 @prefix common: <clr:/Common/FfAdmin.Common/> .
 @prefix ff: <http://giveforgood.world/ff/> .
-@prefix diagram: <http://bit-wizards.nl/giki/diagram/> .
+@prefix diagram: <http://bit-wizards.nl/diagram/> .
 @prefix plantuml: <http://bit-wizards.nl/giki/plantuml/> .
 
 @fun check_event this(?enum, ?class) {

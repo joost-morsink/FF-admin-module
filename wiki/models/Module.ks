@@ -1,6 +1,6 @@
 @prefix arch: <http://bit-wizards.nl/arch/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix diagram: <http://bit-wizards.nl/giki/diagram/> .
+@prefix diagram: <http://bit-wizards.nl/diagram/> .
 @prefix plantuml: <http://bit-wizards.nl/giki/plantuml/> .
 @prefix schema: <http://schema.org/> .
 

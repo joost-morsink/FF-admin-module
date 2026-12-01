@@ -61,4 +61,3 @@ table = code | event_type_table(eventtypedocs)
 
 Events are the foundation for all state transitions in the platform, supporting auditability, transparency, and reliable model calculations.
 
-

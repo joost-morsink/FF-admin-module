@@ -1,0 +1,217 @@
+# ArchiMate notation for Triplet: layer colours, element shapes and icons, relationship lines and heads.
+#
+# This file is NOT part of the Triplet packages and must not be published with them: ArchiMate is a specification of The Open Group and its notation
+# may be subject to licence terms. The symbols below are drawn from scratch as simple glyphs; check the terms before distributing this file.
+# A diagram uses it with:  ex:myDiagram diagram:uses <http://bit-wizards.nl/arch/archimate/styles> .  The host resolves that IRI to this file.
+
+@prefix diagram: <http://bit-wizards.nl/diagram/> .
+@prefix archimate: <http://bit-wizards.nl/arch/archimate/> .
+@prefix s: <http://bit-wizards.nl/arch/archimate/style/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Class hierarchy, so that a rule for a layer reaches its elements
+archimate:StrategyElement rdfs:subClassOf archimate:Element .
+archimate:Resource rdfs:subClassOf archimate:StrategyElement .
+archimate:Capability rdfs:subClassOf archimate:StrategyElement .
+archimate:ValueStream rdfs:subClassOf archimate:StrategyElement .
+archimate:CourseOfAction rdfs:subClassOf archimate:StrategyElement .
+archimate:BusinessElement rdfs:subClassOf archimate:Element .
+archimate:BusinessActor rdfs:subClassOf archimate:BusinessElement .
+archimate:BusinessRole rdfs:subClassOf archimate:BusinessElement .
+archimate:BusinessCollaboration rdfs:subClassOf archimate:BusinessElement .
+archimate:BusinessInterface rdfs:subClassOf archimate:BusinessElement .
+archimate:BusinessProcess rdfs:subClassOf archimate:BusinessElement .
+archimate:BusinessFunction rdfs:subClassOf archimate:BusinessElement .
+archimate:BusinessInteraction rdfs:subClassOf archimate:BusinessElement .
+archimate:BusinessEvent rdfs:subClassOf archimate:BusinessElement .
+archimate:BusinessService rdfs:subClassOf archimate:BusinessElement .
+archimate:BusinessObject rdfs:subClassOf archimate:BusinessElement .
+archimate:Contract rdfs:subClassOf archimate:BusinessElement .
+archimate:Representation rdfs:subClassOf archimate:BusinessElement .
+archimate:Product rdfs:subClassOf archimate:BusinessElement .
+archimate:ApplicationElement rdfs:subClassOf archimate:Element .
+archimate:ApplicationComponent rdfs:subClassOf archimate:ApplicationElement .
+archimate:ApplicationCollaboration rdfs:subClassOf archimate:ApplicationElement .
+archimate:ApplicationInterface rdfs:subClassOf archimate:ApplicationElement .
+archimate:ApplicationFunction rdfs:subClassOf archimate:ApplicationElement .
+archimate:ApplicationInteraction rdfs:subClassOf archimate:ApplicationElement .
+archimate:ApplicationProcess rdfs:subClassOf archimate:ApplicationElement .
+archimate:ApplicationEvent rdfs:subClassOf archimate:ApplicationElement .
+archimate:ApplicationService rdfs:subClassOf archimate:ApplicationElement .
+archimate:DataObject rdfs:subClassOf archimate:ApplicationElement .
+archimate:TechnologyElement rdfs:subClassOf archimate:Element .
+archimate:Node rdfs:subClassOf archimate:TechnologyElement .
+archimate:Device rdfs:subClassOf archimate:TechnologyElement .
+archimate:SystemSoftware rdfs:subClassOf archimate:TechnologyElement .
+archimate:TechnologyCollaboration rdfs:subClassOf archimate:TechnologyElement .
+archimate:TechnologyInterface rdfs:subClassOf archimate:TechnologyElement .
+archimate:Path rdfs:subClassOf archimate:TechnologyElement .
+archimate:CommunicationNetwork rdfs:subClassOf archimate:TechnologyElement .
+archimate:TechnologyFunction rdfs:subClassOf archimate:TechnologyElement .
+archimate:TechnologyProcess rdfs:subClassOf archimate:TechnologyElement .
+archimate:TechnologyInteraction rdfs:subClassOf archimate:TechnologyElement .
+archimate:TechnologyEvent rdfs:subClassOf archimate:TechnologyElement .
+archimate:TechnologyService rdfs:subClassOf archimate:TechnologyElement .
+archimate:Artifact rdfs:subClassOf archimate:TechnologyElement .
+archimate:MotivationElement rdfs:subClassOf archimate:Element .
+archimate:Stakeholder rdfs:subClassOf archimate:MotivationElement .
+archimate:Driver rdfs:subClassOf archimate:MotivationElement .
+archimate:Assessment rdfs:subClassOf archimate:MotivationElement .
+archimate:Goal rdfs:subClassOf archimate:MotivationElement .
+archimate:Outcome rdfs:subClassOf archimate:MotivationElement .
+archimate:Principle rdfs:subClassOf archimate:MotivationElement .
+archimate:Requirement rdfs:subClassOf archimate:MotivationElement .
+archimate:Constraint rdfs:subClassOf archimate:MotivationElement .
+archimate:Meaning rdfs:subClassOf archimate:MotivationElement .
+archimate:Value rdfs:subClassOf archimate:MotivationElement .
+
+# Layers
+s:Strategy a diagram:Style ; diagram:appliesTo archimate:StrategyElement ; diagram:fill "#f5deaa/#4a3a14" ; diagram:stroke "#a67c1a/#e0b050" ; diagram:textColor "#1a1a1a/#eeeeee" ; diagram:cornerRadius 9 ; diagram:strokeWidth 1.2 .
+s:Business a diagram:Style ; diagram:appliesTo archimate:BusinessElement ; diagram:fill "#ffffb5/#4a4a12" ; diagram:stroke "#a8a800/#e6e64a" ; diagram:textColor "#1a1a1a/#eeeeee" ; diagram:cornerRadius 9 ; diagram:strokeWidth 1.2 .
+s:Application a diagram:Style ; diagram:appliesTo archimate:ApplicationElement ; diagram:fill "#b5ffff/#12474a" ; diagram:stroke "#00a0a8/#4ad8e0" ; diagram:textColor "#1a1a1a/#eeeeee" ; diagram:cornerRadius 9 ; diagram:strokeWidth 1.2 .
+s:Technology a diagram:Style ; diagram:appliesTo archimate:TechnologyElement ; diagram:fill "#c9e7b7/#1f3d14" ; diagram:stroke "#4a8a2a/#7cc65a" ; diagram:textColor "#1a1a1a/#eeeeee" ; diagram:cornerRadius 9 ; diagram:strokeWidth 1.2 .
+s:Motivation a diagram:Style ; diagram:appliesTo archimate:MotivationElement ; diagram:fill "#ccccff/#2a2a5a" ; diagram:stroke "#6a6ac0/#9a9aff" ; diagram:textColor "#1a1a1a/#eeeeee" ; diagram:shape diagram:Octagon ; diagram:cornerRadius 9 ; diagram:strokeWidth 1.2 .
+
+# Icons (a layer gives all its elements one shape; the motivation layer octagons, the others rounded boxes)
+s:icon-actor diagram:icon "M8.5,6.5A3,3 0 1 0 14.5,6.5A3,3 0 1 0 8.5,6.5ZM11.5,9.5L11.5,15.5M11.5,15.5L7.5,20.5M11.5,15.5L15.5,20.5M7.5,12.5L15.5,12.5" .
+s:icon-role diagram:icon "M7 8.5A2.5 4 0 0 0 4.5 12.5A2.5 4 0 0 0 7 16.5L16.5 16.5M6.5 8.5L16.5 8.5M14.5,12.5A2.5,4 0 1 0 19.5,12.5A2.5,4 0 1 0 14.5,12.5Z" .
+s:icon-collab diagram:icon "M9.5,12.5A5,5 0 1 0 19.5,12.5A5,5 0 1 0 9.5,12.5ZM5.5,12.5A5,5 0 1 0 15.5,12.5A5,5 0 1 0 5.5,12.5Z" .
+s:icon-interface diagram:icon "M10.5,12.5A5,5 0 1 0 20.5,12.5A5,5 0 1 0 10.5,12.5ZM10.5,12.5L3.5,12.5" .
+s:icon-process diagram:icon "M5.5,10.5L13.5,10.5L13.5,7.5L19.5,12.5L13.5,17.5L13.5,14.5L5.5,14.5Z" .
+s:icon-function diagram:icon "M6.5,19.5L6.5,10.5L12.5,5.5L18.5,10.5L18.5,19.5L12.5,13.5Z" .
+s:icon-interaction diagram:icon "M10.5 6.5A5 6 0 0 0 5.5 12.5A5 6 0 0 0 10.5 18.5L10.5 6M13.5 18.5A5 6 0 0 0 18.5 12.5A5 6 0 0 0 13.5 6.5L13.5 19" .
+s:icon-component diagram:icon "M8.5 18.5L8.5 14.5M8.5 12.5L8.5 10.5M8.5 7.5L8.5 5.5L18.5 5.5L18.5 18.5L8 18.5M5.5 7.5L11.5 7.5L11.5 10L5.5 10ZM5.5 12.5L11.5 12.5L11.5 15L5.5 15Z" .
+s:icon-device diagram:icon "M8,6.5H16A1.5,1.5 0 0 1 17.5,8V13A1.5,1.5 0 0 1 16,14.5H8A1.5,1.5 0 0 1 6.5,13V8A1.5,1.5 0 0 1 8,6.5ZM5.5,18.5L8.5,14.5L15.5,14.5L18.5,18.5Z" .
+s:icon-software diagram:icon "M11 7.5A5.5 5.5 0 0 0 6.237 15.75A5.5 5.5 0 0 0 15.763 15.75A5.5 5.5 0 0 0 11 7.5M15.75 15.763A5.5 5.5 0 0 0 16.889 7.111A5.5 5.5 0 0 0 8.237 8.25" .
+s:icon-path diagram:icon "M7 12.5L9 12.5M11 12.5L13 12.5M15 12.5L17 12.5M8.5 7.5L3.5 12.5L8.5 17.5M15.5 7.5L20.5 12.5L15.5 17.5" .
+s:icon-network diagram:icon "M9.5 16A2.5 2.5 0 0 0 5.75 13.835A2.5 2.5 0 0 0 5.75 18.165A2.5 2.5 0 0 0 9.5 16M11.5 8A2.5 2.5 0 0 0 7.75 5.835A2.5 2.5 0 0 0 7.75 10.165A2.5 2.5 0 0 0 11.5 8M19.5 8A2.5 2.5 0 0 0 15.75 5.835A2.5 2.5 0 0 0 15.75 10.165A2.5 2.5 0 0 0 19.5 8M17.5 16A2.5 2.5 0 0 0 13.75 13.835A2.5 2.5 0 0 0 13.75 18.165A2.5 2.5 0 0 0 17.5 16M7.5 13.5L8.5 10.5M15.5 13.5L16.5 10.5M9.5 16L12.5 16M11.5 8L14.5 8" .
+s:icon-resource diagram:icon "M5,7.5H17A1.5,1.5 0 0 1 18.5,9V16A1.5,1.5 0 0 1 17,17.5H5A1.5,1.5 0 0 1 3.5,16V9A1.5,1.5 0 0 1 5,7.5ZM19,10.5H20A0.5,0.5 0 0 1 20.5,11V14A0.5,0.5 0 0 1 20,14.5H19A0.5,0.5 0 0 1 18.5,14V11A0.5,0.5 0 0 1 19,10.5ZM6.5 9.5L6.5 15.5M9.5 9.5L9.5 15.5M12.5 9.5L12.5 15.5" .
+s:icon-capability diagram:icon "M14.5,6.5H18.5V10.5H14.5ZM10.5,10.5H14.5V14.5H10.5ZM14.5,10.5H18.5V14.5H14.5ZM6.5,14.5H10.5V18.5H6.5ZM10.5,14.5H14.5V18.5H10.5ZM14.5,14.5H18.5V18.5H14.5Z" .
+s:icon-valuestream diagram:icon "M4.5,7.5L14.5,7.5L19.5,12.5L14.5,17.5L4.5,17.5L9.5,12.5Z" .
+s:icon-course diagram:icon "M3.6 13L9.6 14L6.6 19.2M6.5 16A5 5 0 0 0 1.576 20.132M22.5 11A6.5 6.5 0 0 0 12.75 5.371A6.5 6.5 0 0 0 12.75 16.629A6.5 6.5 0 0 0 22.5 11M20 11A4 4 0 0 0 14 7.536A4 4 0 0 0 14 14.464A4 4 0 0 0 20 11M17.5 11A1.5 1.5 0 0 0 15.25 9.701A1.5 1.5 0 0 0 15.25 12.299A1.5 1.5 0 0 0 17.5 11M16.5 11A0.5 0.5 0 0 0 15.75 10.567A0.5 0.5 0 0 0 15.75 11.433A0.5 0.5 0 0 0 16.5 11" .
+s:icon-stakeholder diagram:icon "M8.5 8.5A4 3.5 0 0 0 4.5 12A4 3.5 0 0 0 8.5 15.5L15.5 15.5M8 8.5L15.5 8.5M12.5,12A3.5,3.5 0 1 0 19.5,12A3.5,3.5 0 1 0 12.5,12Z" .
+s:icon-driver diagram:icon "M18.5 12A6.5 6.5 0 0 0 8.75 6.371A6.5 6.5 0 0 0 8.75 17.629A6.5 6.5 0 0 0 18.5 12M13.5 12A1.5 1.5 0 0 0 11.25 10.701A1.5 1.5 0 0 0 11.25 13.299A1.5 1.5 0 0 0 13.5 12M12.5 12A0.5 0.5 0 0 0 11.75 11.567A0.5 0.5 0 0 0 11.75 12.433A0.5 0.5 0 0 0 12.5 12M3.5 12L20.5 12M12 3.5L12 20.5M6 6L18 18M6 18L18 6" .
+s:icon-assessment diagram:icon "M9.5,10.5A4,4 0 1 0 17.5,10.5A4,4 0 1 0 9.5,10.5ZM11.5,13.5L6.5,18.5" .
+s:icon-goal diagram:icon "M18.5 12A6.5 6.5 0 0 0 8.75 6.371A6.5 6.5 0 0 0 8.75 17.629A6.5 6.5 0 0 0 18.5 12M16 12A4 4 0 0 0 10 8.536A4 4 0 0 0 10 15.464A4 4 0 0 0 16 12M13.5 12A1.5 1.5 0 0 0 11.25 10.701A1.5 1.5 0 0 0 11.25 13.299A1.5 1.5 0 0 0 13.5 12M12.5 12A0.5 0.5 0 0 0 11.75 11.567A0.5 0.5 0 0 0 11.75 12.433A0.5 0.5 0 0 0 12.5 12" .
+s:icon-outcome diagram:icon "M16.5 15A6.5 6.5 0 0 0 6.75 9.371A6.5 6.5 0 0 0 6.75 20.629A6.5 6.5 0 0 0 16.5 15M14 15A4 4 0 0 0 8 11.536A4 4 0 0 0 8 18.464A4 4 0 0 0 14 15M11.5 15A1.5 1.5 0 0 0 9.25 13.701A1.5 1.5 0 0 0 9.25 16.299A1.5 1.5 0 0 0 11.5 15M10.5 15A0.5 0.5 0 0 0 9.75 14.567A0.5 0.5 0 0 0 9.75 15.433A0.5 0.5 0 0 0 10.5 15M9.5 15.5L19 6M16.5 8.5L17.5 3.5M16.5 8.5L21.5 7.5" .
+s:icon-principle diagram:icon "M8.5,5.5H16.5A2,2 0 0 1 18.5,7.5V17.5A2,2 0 0 1 16.5,19.5H8.5A2,2 0 0 1 6.5,17.5V7.5A2,2 0 0 1 8.5,5.5ZM12 7.5L12 14.5M13 7.5L13 14.5M12 16L12 18M13 16L13 18" .
+s:icon-requirement diagram:icon "M8.5,7.5L20.5,7.5L16.5,16.5L4.5,16.5Z" .
+s:icon-constraint diagram:icon "M8.5,7.5L20.5,7.5L16.5,16.5L4.5,16.5ZM12.5,7.5L8.5,16.5" .
+s:icon-meaning diagram:icon "M12.5 8.902A4 3 0 0 0 7.002 12.954M16.652 13.347A4 3 0 0 0 11.561 8.876M11.764 15.64A3 2.5 0 0 1 6.956 12.675M16.478 13.134A3 3 0 0 1 11.612 15.831" .
+s:icon-value diagram:icon "M5.5,12A7,4.5 0 1 0 19.5,12A7,4.5 0 1 0 5.5,12Z" .
+
+# Icons of the elements that used to have an outline of their own: every element of a layer has the layer's shape, and its icon tells it apart
+s:icon-bevent diagram:icon "M4.5 7.5M4.5 16.5A4 4.5 0 0 0 8.5 12A4 4.5 0 0 0 4.5 7.5M16.5 16.5A4 4.5 0 0 0 20.5 12A4 4.5 0 0 0 16.5 7.5M4.5 7.5L16.5 7.5M4.5 16.5L16.5 16.5" .
+s:icon-aevent diagram:icon "M4.5 7.5M4.5 16.5A4 4.5 0 0 0 8.5 12A4 4.5 0 0 0 4.5 7.5M16.5 16.5A4 4.5 0 0 0 20.5 12A4 4.5 0 0 0 16.5 7.5M4.5 7.5L16.5 7.5M4.5 16.5L16.5 16.5" .
+s:icon-tevent diagram:icon "M4.5 7.5M4.5 16.5A4 4.5 0 0 0 8.5 12A4 4.5 0 0 0 4.5 7.5M16.5 16.5A4 4.5 0 0 0 20.5 12A4 4.5 0 0 0 16.5 7.5M4.5 7.5L16.5 7.5M4.5 16.5L16.5 16.5" .
+s:icon-bservice diagram:icon "M8.5,7.5H16.5A4,4 0 0 1 20.5,11.5V12.5A4,4 0 0 1 16.5,16.5H8.5A4,4 0 0 1 4.5,12.5V11.5A4,4 0 0 1 8.5,7.5Z" .
+s:icon-aservice diagram:icon "M8.5,7.5H16.5A4,4 0 0 1 20.5,11.5V12.5A4,4 0 0 1 16.5,16.5H8.5A4,4 0 0 1 4.5,12.5V11.5A4,4 0 0 1 8.5,7.5Z" .
+s:icon-tservice diagram:icon "M8.5,7.5H16.5A4,4 0 0 1 20.5,11.5V12.5A4,4 0 0 1 16.5,16.5H8.5A4,4 0 0 1 4.5,12.5V11.5A4,4 0 0 1 8.5,7.5Z" .
+s:icon-object diagram:icon "M5.5,7.5H18.5V17.5H5.5ZM5.5,10.5L18.5,10.5" .
+s:icon-dataobject diagram:icon "M5.5,7.5H18.5V17.5H5.5ZM5.5,10.5L18.5,10.5" .
+s:icon-contract diagram:icon "M5.5,7.5H18.5V17.5H5.5ZM5.5,10.5L18.5,10.5M5.5,14.5L18.5,14.5" .
+s:icon-representation diagram:icon "M5 8L5 15Q7.5 18.5 12.5 16Q15.5 13.5 18 16L18 8ZM4.5,10.5L18.5,10.5" .
+s:icon-product diagram:icon "M5.5,7.5H18.5V17.5H5.5ZM5.5,7.5H11.5V10.5H5.5Z" .
+s:icon-node diagram:icon "M5.5 8.5L16.5 8.5L16.5 19.5L5.5 19.5ZM5.3 8.5L8.7 5.5L19.5 5.5L19.5 16.5L16.5 19.7M16.5 8.5L19.5 5.5" .
+s:icon-artifact diagram:icon "M6.5 4.5L13.5 4.5L18.5 9.5L18.5 19.5L6.5 19.5L6.5 4M13.5 4.5L13.5 9.5L18.5 9.5" .
+
+# Motivation elements are all octagons (the cut is the layer's cornerRadius); the icon tells them apart
+s:icon-stakeholder diagram:baseShape diagram:Octagon .
+s:icon-driver diagram:baseShape diagram:Octagon .
+s:icon-assessment diagram:baseShape diagram:Octagon .
+s:icon-goal diagram:baseShape diagram:Octagon .
+s:icon-outcome diagram:baseShape diagram:Octagon .
+s:icon-principle diagram:baseShape diagram:Octagon .
+s:icon-requirement diagram:baseShape diagram:Octagon .
+s:icon-constraint diagram:baseShape diagram:Octagon .
+s:icon-meaning diagram:baseShape diagram:Octagon .
+s:icon-value diagram:baseShape diagram:Octagon .
+
+# Elements
+s:Resource a diagram:Style ; diagram:appliesTo archimate:Resource ; diagram:shape s:icon-resource .
+s:Capability a diagram:Style ; diagram:appliesTo archimate:Capability ; diagram:shape s:icon-capability .
+s:ValueStream a diagram:Style ; diagram:appliesTo archimate:ValueStream ; diagram:shape s:icon-valuestream .
+s:CourseOfAction a diagram:Style ; diagram:appliesTo archimate:CourseOfAction ; diagram:shape s:icon-course .
+s:BusinessActor a diagram:Style ; diagram:appliesTo archimate:BusinessActor ; diagram:shape s:icon-actor .
+s:BusinessRole a diagram:Style ; diagram:appliesTo archimate:BusinessRole ; diagram:shape s:icon-role .
+s:BusinessCollaboration a diagram:Style ; diagram:appliesTo archimate:BusinessCollaboration ; diagram:shape s:icon-collab .
+s:BusinessInterface a diagram:Style ; diagram:appliesTo archimate:BusinessInterface ; diagram:shape s:icon-interface .
+s:BusinessProcess a diagram:Style ; diagram:appliesTo archimate:BusinessProcess ; diagram:shape s:icon-process .
+s:BusinessFunction a diagram:Style ; diagram:appliesTo archimate:BusinessFunction ; diagram:shape s:icon-function .
+s:BusinessInteraction a diagram:Style ; diagram:appliesTo archimate:BusinessInteraction ; diagram:shape s:icon-interaction .
+s:BusinessEvent a diagram:Style ; diagram:appliesTo archimate:BusinessEvent ; diagram:shape s:icon-bevent .
+s:BusinessService a diagram:Style ; diagram:appliesTo archimate:BusinessService ; diagram:shape s:icon-bservice .
+s:BusinessObject a diagram:Style ; diagram:appliesTo archimate:BusinessObject ; diagram:shape s:icon-object .
+s:Contract a diagram:Style ; diagram:appliesTo archimate:Contract ; diagram:shape s:icon-contract .
+s:Representation a diagram:Style ; diagram:appliesTo archimate:Representation ; diagram:shape s:icon-representation .
+s:Product a diagram:Style ; diagram:appliesTo archimate:Product ; diagram:shape s:icon-product .
+s:ApplicationComponent a diagram:Style ; diagram:appliesTo archimate:ApplicationComponent ; diagram:shape s:icon-component .
+s:ApplicationCollaboration a diagram:Style ; diagram:appliesTo archimate:ApplicationCollaboration ; diagram:shape s:icon-collab .
+s:ApplicationInterface a diagram:Style ; diagram:appliesTo archimate:ApplicationInterface ; diagram:shape s:icon-interface .
+s:ApplicationFunction a diagram:Style ; diagram:appliesTo archimate:ApplicationFunction ; diagram:shape s:icon-function .
+s:ApplicationInteraction a diagram:Style ; diagram:appliesTo archimate:ApplicationInteraction ; diagram:shape s:icon-interaction .
+s:ApplicationProcess a diagram:Style ; diagram:appliesTo archimate:ApplicationProcess ; diagram:shape s:icon-process .
+s:ApplicationEvent a diagram:Style ; diagram:appliesTo archimate:ApplicationEvent ; diagram:shape s:icon-aevent .
+s:ApplicationService a diagram:Style ; diagram:appliesTo archimate:ApplicationService ; diagram:shape s:icon-aservice .
+s:DataObject a diagram:Style ; diagram:appliesTo archimate:DataObject ; diagram:shape s:icon-dataobject .
+s:Node a diagram:Style ; diagram:appliesTo archimate:Node ; diagram:shape s:icon-node .
+s:Device a diagram:Style ; diagram:appliesTo archimate:Device ; diagram:shape s:icon-device .
+s:SystemSoftware a diagram:Style ; diagram:appliesTo archimate:SystemSoftware ; diagram:shape s:icon-software .
+s:TechnologyCollaboration a diagram:Style ; diagram:appliesTo archimate:TechnologyCollaboration ; diagram:shape s:icon-collab .
+s:TechnologyInterface a diagram:Style ; diagram:appliesTo archimate:TechnologyInterface ; diagram:shape s:icon-interface .
+s:Path a diagram:Style ; diagram:appliesTo archimate:Path ; diagram:shape s:icon-path .
+s:CommunicationNetwork a diagram:Style ; diagram:appliesTo archimate:CommunicationNetwork ; diagram:shape s:icon-network .
+s:TechnologyFunction a diagram:Style ; diagram:appliesTo archimate:TechnologyFunction ; diagram:shape s:icon-function .
+s:TechnologyProcess a diagram:Style ; diagram:appliesTo archimate:TechnologyProcess ; diagram:shape s:icon-process .
+s:TechnologyInteraction a diagram:Style ; diagram:appliesTo archimate:TechnologyInteraction ; diagram:shape s:icon-interaction .
+s:TechnologyEvent a diagram:Style ; diagram:appliesTo archimate:TechnologyEvent ; diagram:shape s:icon-tevent .
+s:TechnologyService a diagram:Style ; diagram:appliesTo archimate:TechnologyService ; diagram:shape s:icon-tservice .
+s:Artifact a diagram:Style ; diagram:appliesTo archimate:Artifact ; diagram:shape s:icon-artifact .
+s:Stakeholder a diagram:Style ; diagram:appliesTo archimate:Stakeholder ; diagram:shape s:icon-stakeholder .
+s:Driver a diagram:Style ; diagram:appliesTo archimate:Driver ; diagram:shape s:icon-driver .
+s:Assessment a diagram:Style ; diagram:appliesTo archimate:Assessment ; diagram:shape s:icon-assessment .
+s:Goal a diagram:Style ; diagram:appliesTo archimate:Goal ; diagram:shape s:icon-goal .
+s:Outcome a diagram:Style ; diagram:appliesTo archimate:Outcome ; diagram:shape s:icon-outcome .
+s:Principle a diagram:Style ; diagram:appliesTo archimate:Principle ; diagram:shape s:icon-principle .
+s:Requirement a diagram:Style ; diagram:appliesTo archimate:Requirement ; diagram:shape s:icon-requirement .
+s:Constraint a diagram:Style ; diagram:appliesTo archimate:Constraint ; diagram:shape s:icon-constraint .
+s:Meaning a diagram:Style ; diagram:appliesTo archimate:Meaning ; diagram:shape s:icon-meaning .
+s:Value a diagram:Style ; diagram:appliesTo archimate:Value ; diagram:shape s:icon-value .
+
+# Junctions: a small filled (and) or hollow (or) circle; they are elements of no layer
+archimate:Junction rdfs:subClassOf archimate:Element .
+archimate:AndJunction rdfs:subClassOf archimate:Junction .
+archimate:OrJunction rdfs:subClassOf archimate:Junction .
+s:Junction a diagram:Style ; diagram:appliesTo archimate:Junction ; diagram:shape diagram:Circle ; diagram:width 14 ; diagram:height 14 ; diagram:padding 0 ; diagram:stroke "#1a1a1a/#eeeeee" ; diagram:strokeWidth 1.2 .
+s:AndJunction a diagram:Style ; diagram:appliesTo archimate:AndJunction ; diagram:fill "#1a1a1a/#eeeeee" .
+s:OrJunction a diagram:Style ; diagram:appliesTo archimate:OrJunction ; diagram:fill "#ffffff/#11161d" .
+
+# Relationships
+s:dot diagram:headPath "M0,0A3.5,3.5 0 1 0 -7,0A3.5,3.5 0 1 0 0,0Z" ; diagram:headLength 7 ; diagram:headFilled true .
+archimate:CompositionRelationship rdfs:subClassOf archimate:Relationship .
+s:Composition a diagram:Style ; diagram:appliesTo archimate:CompositionRelationship ; diagram:sourceHead diagram:DiamondHead ; diagram:targetHead diagram:NoHead .
+archimate:AggregationRelationship rdfs:subClassOf archimate:Relationship .
+s:Aggregation a diagram:Style ; diagram:appliesTo archimate:AggregationRelationship ; diagram:sourceHead diagram:OpenDiamondHead ; diagram:targetHead diagram:NoHead .
+archimate:AssignmentRelationship rdfs:subClassOf archimate:Relationship .
+s:Assignment a diagram:Style ; diagram:appliesTo archimate:AssignmentRelationship ; diagram:sourceHead s:dot ; diagram:targetHead diagram:Arrow .
+archimate:RealizationRelationship rdfs:subClassOf archimate:Relationship .
+s:Realization a diagram:Style ; diagram:appliesTo archimate:RealizationRelationship ; diagram:lineStyle diagram:Dashed ; diagram:targetHead diagram:Triangle .
+archimate:ServingRelationship rdfs:subClassOf archimate:Relationship .
+s:Serving a diagram:Style ; diagram:appliesTo archimate:ServingRelationship ; diagram:targetHead diagram:OpenArrow .
+archimate:AccessRelationship rdfs:subClassOf archimate:Relationship .
+s:Access a diagram:Style ; diagram:appliesTo archimate:AccessRelationship ; diagram:lineStyle diagram:Dotted ; diagram:targetHead diagram:NoHead .
+archimate:InfluenceRelationship rdfs:subClassOf archimate:Relationship .
+s:Influence a diagram:Style ; diagram:appliesTo archimate:InfluenceRelationship ; diagram:lineStyle diagram:Dashed ; diagram:targetHead diagram:OpenArrow .
+archimate:TriggeringRelationship rdfs:subClassOf archimate:Relationship .
+s:Triggering a diagram:Style ; diagram:appliesTo archimate:TriggeringRelationship ; diagram:targetHead diagram:Arrow .
+archimate:FlowRelationship rdfs:subClassOf archimate:Relationship .
+s:Flow a diagram:Style ; diagram:appliesTo archimate:FlowRelationship ; diagram:lineStyle diagram:Dashed ; diagram:targetHead diagram:Arrow .
+archimate:SpecializationRelationship rdfs:subClassOf archimate:Relationship .
+s:Specialization a diagram:Style ; diagram:appliesTo archimate:SpecializationRelationship ; diagram:targetHead diagram:Triangle .
+archimate:AssociationRelationship rdfs:subClassOf archimate:Relationship .
+s:Association a diagram:Style ; diagram:appliesTo archimate:AssociationRelationship ; diagram:targetHead diagram:NoHead .
+
+# What an access does with its target: the head sits at the end that is read from or written to
+s:accessRead a diagram:Style ; diagram:appliesTo archimate:AccessRelationship ; diagram:appliesWhen [ archimate:accessMode archimate:Read ] ; diagram:sourceHead diagram:OpenArrow .
+s:accessWrite a diagram:Style ; diagram:appliesTo archimate:AccessRelationship ; diagram:appliesWhen [ archimate:accessMode archimate:Write ] ; diagram:targetHead diagram:OpenArrow .
+s:accessReadWrite a diagram:Style ; diagram:appliesTo archimate:AccessRelationship ; diagram:appliesWhen [ archimate:accessMode archimate:ReadWrite ] ; diagram:sourceHead diagram:OpenArrow ; diagram:targetHead diagram:OpenArrow .

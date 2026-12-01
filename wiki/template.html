@@ -2,15 +2,20 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
         <style>
             :root {
+                color-scheme: light dark;
                 --brand: #0D79C2;
                 --brand-light: #0996DA;
+                --brand-solid: #0D79C2;       /* background behind white text: same in both themes */
+                --brand-solid-hover: #0996DA;
                 --brand-tint: #eef6fc;
+                --bg: #fff;
                 --text: #1f2933;
                 --muted: #6b7785;
                 --border: #dde3ea;
@@ -21,11 +26,30 @@
                 --err: #c62828;
                 --info: #0D79C2;
             }
+            /* dark mode follows the viewer's preference; print always stays light */
+            @media screen and (prefers-color-scheme: dark) {
+                :root {
+                    --brand: #4fa8e6;
+                    --brand-light: #74c0f2;
+                    --brand-tint: #16293b;
+                    --bg: #11161d;
+                    --text: #e6ebf2;
+                    --muted: #9aa7b6;
+                    --border: #2c3644;
+                    --surface: #18202a;
+                    --ok: #5cc97a;
+                    --warn: #f0b35a;
+                    --err: #ff8a80;
+                    --info: #4fa8e6;
+                }
+            }
+            @media print {
+                :root { color-scheme: light; }
+            }
             * { box-sizing: border-box; }
-            html { scroll-behavior: smooth; }
             body {
                 margin: 0;
-                background-color: #fff;
+                background-color: var(--bg);
                 color: var(--text);
                 font-family: "Montserrat", sans-serif;
                 font-optical-sizing: auto;
@@ -114,10 +138,10 @@
             .topbar {
                 width: 100%;
                 padding: 12px 24px;
-                background: #fff;
+                background: var(--bg);
                 border-bottom: 1px solid var(--border);
             }
-            .topbar > img {
+            .topbar img {
                 display: block;
                 width: 100%;
                 max-width: 800px;
@@ -167,17 +191,16 @@
                     border-bottom: 0;
                     border-right: 1px solid var(--border);
                 }
+                /* the window scrolls, not the content box: so a preview that is rendered again (Giki in VS Code) can keep the place on the page */
+                html {
+                    scroll-padding-top: 160px; /* an anchor is not hidden under the top bar */
+                }
                 .main-container {
-                    position: absolute;
-                    top: 150px;
-                    left: 300px;
-                    right: 0;
-                    bottom: 0;
+                    margin: 150px 0 0 300px;
                     width: auto;
                     min-width: 300px;
                     max-width: none;
                     padding: 8px 48px 24px;
-                    overflow-y: auto;
                 }
                 .main > div {
                     max-width: 900px;
@@ -193,14 +216,14 @@
                 display: inline-block;
                 margin-bottom: 14px;
                 padding: 6px 12px;
-                background: var(--brand);
+                background: var(--brand-solid);
                 color: #fff;
                 font-weight: 600;
                 border-radius: var(--radius);
                 border-bottom: 0;
             }
             .leftside > a:hover {
-                background: var(--brand-light);
+                background: var(--brand-solid-hover);
                 color: #fff;
             }
             .leftside ul {
@@ -247,7 +270,7 @@
                 font-size: 0.85em;
             }
             .footer > img {
-                background-color: var(--brand);
+                background-color: var(--brand-solid);
                 height: 1em;
                 vertical-align: middle;
                 margin-left: 6px;
@@ -286,7 +309,8 @@
                 height: auto;
                 border: solid var(--border) 1px;
                 border-radius: var(--radius);
-                background: #fff;
+                /* Triplet diagrams set --diagram-bg (light and dark); any other SVG was drawn for white */
+                background: var(--diagram-bg, #fff);
             }
             img { max-width: 100%; height: auto; }
             div.diagram {
@@ -301,7 +325,7 @@
                 position: absolute;
                 right: 10px;
                 opacity: 0;
-                background: var(--brand);
+                background: var(--brand-solid);
                 color: #fff;
                 font-size: 0.8em;
                 padding: 4px 10px;
@@ -395,7 +419,7 @@
                     font-size: 11px;
                 }
                 .topbar { position: static; border-bottom: 0; }
-                .main-container { position: static; padding: 0; overflow: visible; }
+                .main-container { position: static; margin: 0; padding: 0; overflow: visible; }
             }
         </style>
         <title>Give for good - ${title}</title>
@@ -450,7 +474,10 @@ window.onload = () => {
 
         </script>
         <div class="topbar">
-            <img src="$branch$images/Logo.svg"/>
+            <picture>
+                <source srcset="$branch$images/Logo2.svg" media="screen and (prefers-color-scheme: dark)"/>
+                <img src="$branch$images/Logo.svg"/>
+            </picture>
         </div>
         <div class="leftside no-print">
             <div class="diff diff-${difficulty} no-print"></div>
