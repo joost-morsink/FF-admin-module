@@ -15,21 +15,30 @@ The automatic importer is an Azure Function that synchronizes donations from the
 
 For each donation, the following process is executed:
 
-```mermaid
-flowchart TD
-    FAPD[Fetch all paid donations] --> DR
-    DR{Donation registered?} -->|No| CE{Charity exists?}
-    CE -->|No| META_NEW_CHARITY --> CO{Currency matches option?}
-    CE -->|Yes| CO
-    CO -->|Yes| DONA_NEW
-    CO -->|No| PER{Exchange rate available?}
-    PER --->|No| F((Import failed))
-    PER -->|Yes| DONA_NEW
-    DR ------->|Yes| SK((Import skipped))
-    DONA_NEW --> S((Import successful))
+```diagram/triplet
+diagram Import
+  fetch "Fetch all paid donations"
+  registered "Donation registered?" diamond
+  charity "Charity exists?" diamond
+  newCharity "META_NEW_CHARITY" @"events/META_NEW_CHARITY"
+  currency "Currency matches option?" diamond
+  rate "Exchange rate available?" diamond
+  newDonation "DONA_NEW" @"events/DONA_NEW"
+  failed "Import failed" stadium
+  skipped "Import skipped" stadium
+  success "Import successful" stadium
 
-    click DONA_NEW "./events/DONA_NEW"
-    click META_NEW_CHARITY "./events/META_NEW_CHARITY"
+  fetch -> registered
+  registered -> charity "No"
+  registered -> skipped "Yes"
+  charity -> newCharity "No"
+  charity -> currency "Yes"
+  newCharity -> currency
+  currency -> newDonation "Yes"
+  currency -> rate "No"
+  rate -> newDonation "Yes"
+  rate -> failed "No"
+  newDonation -> success
 ```
 
 - Donations are fetched and checked for prior registration.

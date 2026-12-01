@@ -18,30 +18,22 @@ Two main components support the business processes:
 - The [Admin module](./admin_module): Manages donations, investments, allocations, and transfers.
 - The [Give for Good website](https://giveforgood.world): Provides a user interface for donors to make donations and track their impact.
 
-```plantuml
-@startuml
-entity Donor
-entity Donation
-entity Charity
-entity Option
-entity Allocation
-entity Transfer
+```diagram/triplet
+diagram Domain
+  Donor "Donor" @"donor"  at 1,1
+  Option "Investment option" @"option"  at 2,1
+  Donation "Donation" @"donation"  at 1,2
+  Allocation "Allocation" @"allocation"  at 3,2
+  Charity "Charity" @"charity"  at 2,3
+  Transfer "Transfer" @"transfer"  at 3,3
 
-Donor o-- Donation : makes
-Donation ..> Charity : beneficiary
-Option *-- Donation : invests
-
-Allocation - Donation : on behalf of n
-Allocation ..> Charity : for
-Option <.. Allocation : by
-Transfer .> Charity : for
-url for Donor [[./donor]]
-url for Donation [[./donation]]
-url for Charity [[./charity]]
-url for Option [[./option]]
-url for Allocation [[./allocation]]
-url for Transfer [[./transfer]]
-@enduml
+  Donor <>-- Donation "makes"
+  Option *-- Donation "invests"
+  Donation ~~> Charity "beneficiary"
+  Allocation --- Donation "on behalf of n"
+  Allocation ~> Charity "for"
+  Allocation ~> Option "by"
+  Transfer ~> Charity "for"
 ```
 
 A [donor](./donor) makes a [donation](./donation), which is invested in an [investment option](./option) and designates a [charity](./charity) as the beneficiary.

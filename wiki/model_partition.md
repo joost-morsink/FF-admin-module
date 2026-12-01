@@ -22,19 +22,27 @@ This total is used to determine the number of mask bits, which in turn sets the 
 Each donation's `Id` is mapped to a 32-bit integer, and the mask bits are applied to compute the bucket number for that key.
 Within the corresponding bucket, the donation entry can be found.
 
-```plantuml
-[*] --> Id : Get Donation Id
-Id --> Int : Convert to 32 bit integer
-Int --> Bucket : Mask with maskbits to get bucket number
-Bucket --> Detail : Use to get detail
-Detail --> Donation : Use Id indexing
-Donation --> [*]
+```diagram/triplet
+style .Start
+  fill #333333/#dddddd
+style .End
+  fill #333333/#dddddd
+  strokeWidth 4
+diagram Partition
+  start "" circle .Start
+  Id "**Id**\nThe donation's Id" rounded
+  Int "**Int**\nA stable hash code derived from the Id" rounded
+  Bucket "**Bucket**\nThe computed bucket number" rounded
+  Detail "**Detail**\nA structure containing all donations in the same bucket" rounded
+  Donation "**Donation**\nThe donation entry" rounded
+  stop "" circle .End
 
-Id : The donation's Id
-Int: A stable hash code derived from the Id
-Bucket: The computed bucket number
-Detail: A structure containing all donations in the same bucket
-Donation: The donation entry
+  start -> Id "Get donation Id"
+  Id -> Int "Convert to 32 bit integer"
+  Int -> Bucket "Mask with maskbits to get bucket number"
+  Bucket -> Detail "Use to get detail"
+  Detail -> Donation "Use Id indexing"
+  Donation -> stop
 ```
 
 ## Mega event

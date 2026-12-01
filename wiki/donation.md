@@ -108,15 +108,24 @@ After a donation is made, it transitions through several states:
 - **Cancelled:** The donation is marked as cancelled if a cancellation event occurs before entry.
 - **Entered:** The donation is processed by an [Enter event](./events/CONV_ENTER) on [conversion day](./conversion_day), making the funds part of the [investment option](./option).
 
-```plantuml
-[*] --> Registered : Make donation
-Registered --> Unentered : Imported by [[auto_import Auto import]]
-Unentered --> Cancelled : [[events/DONA_CANCEL Cancel event]]
-Unentered --> Entered : [[events/CONV_ENTER Enter event]] on [[conversion_day Conversion day]]
-Cancelled --> [*]
-Entered --> [*]
-Registered : Data in GiveWP
-Unentered : Data in admin module
-Cancelled : Donation cancelled before entry
-Entered : Monetary funds part of [[option investment option]]
+```diagram/triplet
+style .Start
+  fill #333333/#dddddd
+style .End
+  fill #333333/#dddddd
+  strokeWidth 4
+diagram DonationStates
+  start "" circle .Start
+  Registered "**Registered**\nData in GiveWP" rounded
+  Unentered "**Unentered**\nData in admin module" rounded
+  Cancelled "**Cancelled**\nDonation cancelled before entry" rounded
+  Entered "**Entered**\nMonetary funds part of the investment option" rounded @"option"
+  stop "" circle .End
+
+  start -> Registered "Make donation"
+  Registered -> Unentered "Imported by the auto import" @"auto_import"
+  Unentered -> Cancelled "Cancel event" @"events/DONA_CANCEL"
+  Unentered -> Entered "Enter event on conversion day" @"events/CONV_ENTER"
+  Cancelled -> stop
+  Entered -> stop
 ```

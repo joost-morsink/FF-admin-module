@@ -60,29 +60,34 @@ $$
 
 Circular dependencies between submodels at $t+1$ are not allowed.
 
-```plantuml
-!include <archimate/Archimate>
+```diagram/triplet
+use "archimate-styles.ttl"
+diagram Calculation
+  layer right
+    inputs
+      layer down
+        ModelT "Model @ t"
+          a archimate:DataObject
+        Event "Event" @"event"
+          a archimate:BusinessEvent
+    other "Other models"
+      layer down
+        OModelT "Other models @ t"
+          a archimate:DataObject
+        OModelT1 "Other models @ t+1"
+          a archimate:DataObject
+        note "No recursiveness on\nt+1 model dependencies" dashed
+    Calc "Model calculator"
+      a archimate:ApplicationService
+    ModelT1 "Model @ t+1"
+      a archimate:DataObject
 
-Application_DataObject(ModelT, "Model @ t")
-rectangle Other as "Other Models" {
-    Application_DataObject(OModelT, "Other models @ t")
-    Application_DataObject(OModelT1, "Other models @ t+1")
-}
-Business_Event(Event, "Event")
-Application_Service(Calc, "Model calculator")
-Application_DataObject(ModelT1, "Model @ t+1")
-
-OModelT -r-> Calc
-OModelT1 -r-> Calc
-ModelT -> Calc
-Event --> Calc
-Calc -> ModelT1
-
-OModelT -[hidden]- OModelT1
-
-note bottom of OModelT1 : No recursiveness on \nt+1 model dependencies
-
-url for Event is [[event]]
+  ModelT -> Calc
+  OModelT -> Calc
+  OModelT1 -> Calc
+  Event -> Calc
+  Calc -> ModelT1
+  OModelT1 .. note
 ```
 
 Because the calculation of the model is **entirely** dependent on the previous model and the event at the specific position in the sequence, all calculations are pure, and cacheable.
