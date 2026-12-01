@@ -86,7 +86,7 @@ goals = {( mot:insight mot:transparency mot:correctness mot:donating mot:income 
     | createLayer(wiki, <#d>, 1)
 platform = {( st:dashboard st:history st:donating st:payout st:investment )}
     | createGroup(wiki, <#d>, <#platform>, 2, "Give for Good donation platform")
-    | assert { <#platform> diagram:link <wiki:/platform> }
+    | assert { <#platform> diagram:link "platform" }
 
 diagram = goals | merge platform | createDiagram(<#d>, wiki)
 ```

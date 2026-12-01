@@ -85,19 +85,19 @@ The payout process consists of three main steps:
 
 These steps are supported by the calculator, admin UI, and event store services, and interact with banking and payment systems.
 
-```arch(plantuml)
-$steps = (#determine, #make, #register);
-$services = (calculator, admin_ui, event_store);
-$layer4 = (models/amounts_to_transfer, #payment_order, #banking, #transactions);
-$artifacts = (#pain, #camt);
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@prefix p: <about://giveforgood.world/payout#> .
+@prefix calc: <clr:/Calculator/FfAdmin.Calculator/> .
+@include "arch.ks" .
 
-payout;
-$steps;
-payout d $steps;
-$steps d ($services, #banking);
-$layer4;
-$services d $layer4;
-$layer4 d $artifacts;
+process = {( g:payout )} | createLayer(wiki, <#d>, 1)
+steps = {( p:determine p:make p:register )} | createLayer(wiki, <#d>, 2)
+services = {( g:calculator g:admin_ui g:event_store p:banking )} | createLayer(wiki, <#d>, 3)
+data = {( calc:AmountsToTransfer p:payment_order p:transactions )} | createLayer(wiki, <#d>, 4)
+artifacts = {( p:pain p:camt )} | createLayer(wiki, <#d>, 5)
+
+diagram = process | merge steps | merge services | merge data | merge artifacts | createDiagram(<#d>, wiki)
 ```
 
 ## Transfer Timing

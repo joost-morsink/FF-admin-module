@@ -26,8 +26,14 @@ Transfers to charities may be postponed and aggregated until minimum thresholds 
 
 Charities can be viewed and managed through the admin module, and their historical allocations and transfers are available for auditing and reporting.
 
-```arch(plantuml)
-make_donation r make_donation#select_charity;
-charity d (make_donation#select_charity, payout);
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@prefix md: <about://giveforgood.world/make_donation#> .
+@include "arch.ks" .
+
+charity = {( g:charity )} | createLayer(wiki, <#d>, 1)
+processes = {( g:make_donation md:select_charity g:payout )} | createLayer(wiki, <#d>, 2)
+
+diagram = charity | merge processes | createDiagram(<#d>, wiki)
 ```
 

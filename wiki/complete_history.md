@@ -9,9 +9,17 @@ difficulty: medium
 Complete history enables a fully auditable and transparent administration of all funds within the platform.
 It ensures that every financial transaction and state change is recorded, traceable, and available for review, supporting both accountability and trust.
 
-```arch(plantuml)
-strategy#history u (motivation#transparency, motivation#correctness);
-strategy#history d admin_module;
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@prefix mot: <about://giveforgood.world/motivation#> .
+@prefix st: <about://giveforgood.world/strategy#> .
+@include "arch.ks" .
+
+requirements = {( mot:transparency mot:correctness )} | createLayer(wiki, <#d>, 1)
+capability = {( st:history )} | createLayer(wiki, <#d>, 2)
+application = {( g:admin_module )} | createLayer(wiki, <#d>, 3)
+
+diagram = requirements | merge capability | merge application | createDiagram(<#d>, wiki)
 ```
 
 Complete history is implemented by using [event](./event) sourcing, and deriving all meaningful state from this [event stream](./event_store).

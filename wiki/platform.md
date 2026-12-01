@@ -21,15 +21,16 @@ The Give for Good platform consists of two core components:
 
 These components work together to deliver the platform's essential capabilities and business processes, including donation management, investment tracking, payout execution, and historical reporting.
 
-```arch(plantuml)
-$capabilities = (strategy#donating, strategy#dashboard, strategy#investment, strategy#payout, strategy#history);
-$functions = (website, admin_module);
-$procs = (donating_process, investment_process, payout);
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@prefix st: <about://giveforgood.world/strategy#> .
+@include "arch.ks" .
 
-$capabilities; $functions; $procs;
+capabilities = {( st:donating st:dashboard st:investment st:payout st:history )} | createLayer(wiki, <#d>, 1)
+functions = {( g:website g:admin_module )} | createLayer(wiki, <#d>, 2)
+processes = {( g:donating_process g:investment_process g:payout )} | createLayer(wiki, <#d>, 3)
 
-$capabilities d $functions;
-$functions d $procs;
+diagram = capabilities | merge functions | merge processes | createDiagram(<#d>, wiki)
 ```
 
 The platform is designed to ensure transparency, efficiency, and trust in the administration and distribution of charitable donations.

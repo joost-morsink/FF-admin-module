@@ -19,12 +19,16 @@ A [donor](./donor) is an individual or organization who contributes funds to ben
 
 Donors interact with the platform via the [Give for Good website](https://giveforgood.world), where they can make [donations](./donation), monitor the progress and impact of their contributions, and review [allocations](./allocation) using the [Donor dashboard](./donor_dashboard).
 
-```arch(plantuml)
-> rectangle Platform as "Give for Good platform" {
-  make_donation;
-  donor_dashboard;
-> }
-donor u (make_donation, donor_dashboard);
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@include "arch.ks" .
+
+platform = {( g:make_donation g:donor_dashboard )}
+    | createGroup(wiki, <#d>, <#platform>, 1, "Give for Good platform")
+    | assert { <#platform> diagram:link "platform" }
+donor = {( g:donor )} | createLayer(wiki, <#d>, 2)
+
+diagram = platform | merge donor | createDiagram(<#d>, wiki)
 ```
 
 ## Dashboard Data

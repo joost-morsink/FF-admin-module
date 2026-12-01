@@ -15,7 +15,7 @@
 #     a1 = {( admin_ui auto_import )} | createLayer(wiki, <#admin>, 1)
 #     r2 = {( website <#admin> )} | createLayer(wiki, <#d>, 2)
 
-# Copy the type, caption and page of every element in a list from the model, and show the caption.
+# Copy the type, caption and page of every element in a list from the model.
 @fun addCaptions this(arch) {
     addCaptions = this
         | enhance { ?x rdf:first ?y } with (arch) {
@@ -23,7 +23,19 @@
             optional { ?y archimate:caption ?l } .
             optional { ?y archimate:describedBy ?page } .
         }
-        | infer { ?y diagram:markup ?m } where { ?y archimate:caption ?l . bind (replace(?l, " *(\\\\n) *", "$1") as ?m) }
+} .
+
+# Show the captions of elements and arrows: without the spaces around a line break, and a link [[page text]] as its text
+# (a label cannot hold a link; an arrow links to the page instead).
+@fun showCaptions this() {
+    showCaptions = this
+        | infer { ?x diagram:markup ?m }
+          where { ?x archimate:caption ?l .
+                  bind (replace(replace(?l, " *(\\\\n) *", "$1"), "\\[\\[\\S+ ([^\\]]+)\\]\\]", "$1") as ?m) }
+        | infer { ?x diagram:link ?page }
+          where { ?d diagram:edge ?x . ?x archimate:caption ?l .
+                  filter (contains(?l, "[["))
+                  bind (replace(?l, "^.*\\[\\[(\\S+)[ \\]].*$", "$1") as ?page) }
 } .
 
 # A row of elements (a list) in a diagram or box, at row ?row of it.
@@ -83,6 +95,6 @@
     createDiagram = this
         | merge ({ ?diagram a diagram:Diagram })
         | archiArrows(arch)
-        | infer { ?x diagram:markup ?c } where { ?diagram diagram:edge ?x . ?x archimate:caption ?c }
+        | showCaptions()
         | archStyle()
 } .

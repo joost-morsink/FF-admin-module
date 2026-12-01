@@ -120,19 +120,18 @@ admin_ui u 3 conversion_day;
 
 The conversion day process relies on several models from the [calculator module](./calculator):
 
-```arch(plantuml)
-$steps = (#enter, #invest, #liquidate, #exit, #transfer);
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@prefix cd: <about://giveforgood.world/conversion_day#> .
+@prefix calc: <clr:/Calculator/FfAdmin.Calculator/> .
+@include "arch.ks" .
 
-$steps;
-> component Calculator {
-  $models = (models/option_worths, 
-             models/ideal_option_valuations,
-             models/minimal_exits,
-             models/amounts_to_transfer);
-  $models;
-> }
+steps = {( cd:enter cd:invest cd:liquidate cd:exit cd:transfer )} | createLayer(wiki, <#d>, 1)
+calculator = {( calc:OptionWorths2 calc:IdealOptionValuations calc:MinimalExits calc:AmountsToTransfer )}
+    | createGroup(wiki, <#d>, <#calculator>, 2, "Calculator")
+    | assert { <#calculator> diagram:link "calculator" }
 
-$steps d $models;
+diagram = steps | merge calculator | createDiagram(<#d>, wiki)
 ```
 
 ## Cash In Process
