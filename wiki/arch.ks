@@ -21,7 +21,7 @@
         | enhance { ?x rdf:first ?y } with (arch) {
             ?y a ?cls .
             optional { ?y archimate:caption ?l } .
-            optional { ?y archimate:describedBy ?page . ?page a s:DigitalDocument } .
+            optional { ?y archimate:describedBy ?page . ?page a s:WebPage } .
         }
 } .
 
