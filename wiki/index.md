@@ -63,107 +63,32 @@ Key business processes include:
 Donated funds are invested in green and sustainable stock funds.
 Profits are distributed annually to charities, with a portion supporting the platform and the remainder reinvested.
 
-```arch(plantuml)
-$stakeholders = (motivation#donor, motivation#board, motivation#charities);
-$drivers = motivation#better_place;
-$goals = (motivation#trust, motivation#donations, motivation#income, motivation#roi);
-$requirements = (motivation#insight, motivation#transparency, motivation#correctness, motivation#donating);
+```diagram/ks
+@prefix mot: <about://giveforgood.world/motivation#> .
+@include "arch.ks" .
 
-$stakeholders; $drivers; $goals; $requirements;
+stakeholders = {( mot:donor mot:board mot:charities )} | createLayer(wiki, <#d>, 1)
+drivers = {( mot:better_place )} | createLayer(wiki, <#d>, 2)
+goals = {( mot:trust mot:donations mot:income mot:roi )} | createLayer(wiki, <#d>, 3)
+requirements = {( mot:insight mot:transparency mot:correctness mot:donating )} | createLayer(wiki, <#d>, 4)
 
-$stakeholders d $drivers;
-$stakeholders d 2 $goals;
-$drivers d $goals;
-$goals d $requirements;
-
-> motivation__donor -[hidden]d-- motivation__trust
+diagram = stakeholders | merge drivers | merge goals | merge requirements | createDiagram(<#d>, wiki)
 ```
 
 Motivations are realized through:
-
-```arch(plantuml)
-$motivation = (motivation#insight, motivation#transparency, motivation#correctness, motivation#donating, motivation#income, motivation#roi);
-$strategy = (strategy#dashboard, strategy#history, strategy#donating, strategy#payout, strategy#investment);
-
-$motivation;
->rectangle Platform as "Give for good donation platform" {
-    $strategy u $motivation;
->}
->url for Platform is [[./platform]]
-```
-
-
-
-```diagram/triplet
-use "archimate-styles.ttl"
-style edge
-  routing straight
-diagram Data
-  layer down
-    layer right
-      RetrieveInfo "Donors can rertrieve information\nabout their previous donations"
-        a archimate:Requirement
-      Transparency "Transparent software\nand processes"
-        a archimate:Requirement
-      Correctness "Correct, auditable\nadministration of funds"
-        a archimate:Requirement
-      DonatingR "Donors can\nmake donations"
-        a archimate:Requirement
-      Income "Recurring income\nfor charities"
-        a archimate:Requirement
-      Roi "Return on\ninvestment"
-        a archimate:Requirement      
-    platform "Give for good donation platform"
-      layer right 
-        Dashboard "Donor dashboard"
-          a archimate:Capability
-        History "Complete history"
-          a archimate:Capability
-        Donating "Donating"
-          a archimate:Capability
-        Payout "Payout"
-          a archimate:Capability
-        Investment
-          a archimate:Capability
-    Dashboard ~u|> RetrieveInfo
-    Dashboard ~u|> Transparency
-    History ~u|> Transparency
-    History ~u|> Correctness
-    Donating ~u|> DonatingR
-    Payout ~u|> Income
-    Investment ~u|> Roi
-```
 
 ```diagram/ks
 @prefix mot: <about://giveforgood.world/motivation#> .
 @prefix st: <about://giveforgood.world/strategy#> .
 @include "arch.ks" .
 
-style = load "archimate-styles.ttl"
-  | assert {      
-    <urn:teststyle> a diagram:Style ;                                        
-      diagram:appliesTo diagram:Edge ;
-      diagram:routing diagram:Straight. }  
-layer1 = {(mot:insight 
-      mot:transparency
-      mot:correctness
-      mot:donating 
-      mot:income 
-      mot:roi)}
-      | createLayer(wiki, <#d>, 1)
-layer2 = {(st:dashboard
-        st:history
-        st:donating
-        st:payout
-        st:investment)}
-    | createGroup(wiki, <#d>, 2) 
-    | infer { ?l diagram:width 5 } where { ?l a diagram:Group }
-    | infer { ?g rdfs:label "Give for good platform" } where {?g a diagram:Group}
+goals = {( mot:insight mot:transparency mot:correctness mot:donating mot:income mot:roi )}
+    | createLayer(wiki, <#d>, 1)
+platform = {( st:dashboard st:history st:donating st:payout st:investment )}
+    | createGroup(wiki, <#d>, <#platform>, 2, "Give for Good donation platform")
+    | assert { <#platform> diagram:link <wiki:/platform> }
 
-layers = layer1 | merge layer2 
-
-diagram = {}|createDiagram(<#d>, layers, wiki, style)
-
+diagram = goals | merge platform | createDiagram(<#d>, wiki)
 ```
 
 
@@ -216,16 +141,16 @@ Donation history is made visible in a [donor dashboard](./donor_dashboard).
 
 ## User Roles
 
-```arch(plantuml)
-$roles = (roles#donor, roles#web_admin, roles#donation_admin);
-$processes = (donating_process, conversion_day, payout);
-$sites = (website, admin_module);
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@prefix roles: <about://giveforgood.world/roles#> .
+@include "arch.ks" .
 
-$roles;
+roles = {( roles:donor roles:web_admin roles:donation_admin )} | createLayer(wiki, <#d>, 1)
+processes = {( g:donating_process g:conversion_day g:payout )} | createLayer(wiki, <#d>, 2)
+sites = {( g:website g:admin_module )} | createLayer(wiki, <#d>, 3)
 
-$roles d $processes;
-$processes d $sites;
-website u 2 roles#web_admin;
+diagram = roles | merge processes | merge sites | createDiagram(<#d>, wiki)
 ```
 
 ---
