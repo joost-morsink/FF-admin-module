@@ -31,27 +31,22 @@ Features include:
 
 The motivation for having a donor dashboard is as follows:
 
-```arch(plantuml)
-$stakeholders = (motivation#donor);
-$drivers = motivation#better_place;
-$goals = (motivation#trust, motivation#donations, motivation#income);
-$requirements = (motivation#insight, motivation#transparency);
-$strategy = (strategy#dashboard);
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@prefix mot: <about://giveforgood.world/motivation#> .
+@prefix st: <about://giveforgood.world/strategy#> .
+@include "arch.ks" .
 
-$stakeholders; $drivers; $goals; $requirements; $requirements;
+stakeholders = {( mot:donor )} | createLayer(wiki, <#d>, 1)
+drivers = {( mot:better_place )} | createLayer(wiki, <#d>, 2)
+goals = {( mot:trust mot:donations mot:income )} | createLayer(wiki, <#d>, 3)
+requirements = {( mot:insight mot:transparency )} | createLayer(wiki, <#d>, 4)
+platform = {( st:dashboard )}
+    | createGroup(wiki, <#d>, <#platform>, 5, "Give for Good donation platform")
+    | assert { <#platform> diagram:link "platform" }
+users = {( g:donor g:website )} | createLayer(wiki, <#d>, 6)
 
-$stakeholders d $drivers;
-$stakeholders d 2 $goals;
-$drivers d $goals;
-$goals d $requirements;
-
-
->rectangle Platform as "Give for good donation platform" {
-    $strategy u $requirements;
->}
-website u $strategy;
-donor r website;
->donor -u- motivation__donor : stakeholder acts as
->url for Platform is [[platform]]
+diagram = stakeholders | merge drivers | merge goals | merge requirements | merge platform | merge users
+    | createDiagram(<#d>, wiki)
 ```
 

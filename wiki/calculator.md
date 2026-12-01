@@ -16,13 +16,17 @@ archimate:
 The calculator module is responsible for all calculations for Give for Good.
 It is modelled as state transitions due to events and may be dependent on other models so simplify calculations.
 
-```arch(plantuml)
-> component "Admin Module" as Admin {
-    (admin_ui, auto_import) d (calculator, event_store);
-    calculator d (event_store, model_cache);
-> } 
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@include "arch.ks" .
 
-calculator l website;
+top = {( g:website <#admin> )} | createLayer(wiki, <#d>, 1)
+
+admin = {( g:admin_ui g:auto_import )} | createBox(wiki, <#admin>, "Admin Module") | assert { <#admin> diagram:link "admin_module" }
+calculator = {( g:calculator )} | createLayer(wiki, <#admin>, 2)
+storage = {( g:event_store g:model_cache )} | createLayer(wiki, <#admin>, 3)
+
+diagram = top | merge admin | merge calculator | merge storage | createDiagram(<#d>, wiki)
 ```
 
 ## Calculator core

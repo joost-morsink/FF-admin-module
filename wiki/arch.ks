@@ -11,17 +11,17 @@
 #
 # A box with more than one row is an empty box with rows inside it, and is itself an item of a row of its parent:
 #
-#     admin = {} | createBox(<#admin>, "Admin module")
+#     admin = {} | createBox(wiki, <#admin>, "Admin module")
 #     a1 = {( admin_ui auto_import )} | createLayer(wiki, <#admin>, 1)
 #     r2 = {( website <#admin> )} | createLayer(wiki, <#d>, 2)
 
-# Copy the type, caption and page of every element in a list from the model.
+# Copy the type, caption and page of every element in a list from the model (only a real page: a .metayaml file is not one).
 @fun addCaptions this(arch) {
     addCaptions = this
         | enhance { ?x rdf:first ?y } with (arch) {
             ?y a ?cls .
             optional { ?y archimate:caption ?l } .
-            optional { ?y archimate:describedBy ?page } .
+            optional { ?y archimate:describedBy ?page . ?page a s:DigitalDocument } .
         }
 } .
 
@@ -47,17 +47,19 @@
         | addCaptions(arch)
 } .
 
-# An empty box (a group with a label). Fill it with createLayer(wiki, ?group, n) and put it in a row of its parent.
-@fun createBox this(?group, ?label) {
-    createBox = this | merge ({ ?group a diagram:Group ; rdfs:label ?label . })
+# A box (a group with a label), to put in a row of its parent: {( g:admin_ui )} | createBox(wiki, <#webapp>, "Web app").
+# Its elements, if any, are its first row; give it more rows with createLayer(wiki, ?group, n), or start empty: {} | createBox(...).
+@fun createBox this(arch, ?group, ?label) {
+    createBox = this
+        | createLayer(arch, ?group, 1)
+        | merge ({ ?group a diagram:Group ; rdfs:label ?label . })
 } .
 
 # A box with one row of elements in it, at row ?row of its parent.
 @fun createGroup this(arch, ?parent, ?group, ?row, ?label) {
     createGroup = this
-        | createLayer(arch, ?group, 1)
+        | createBox(arch, ?group, ?label)
         | merge ({ ?parent diagram:contains ?group . ?group diagram:row ?row . })
-        | createBox(?group, ?label)
 } .
 
 # The relationships of type ?rel between elements that are both in a list of the diagram.
@@ -90,11 +92,22 @@
           }
 } .
 
+# In this wiki "x composes: y" and "x aggregates: y" say that x is a part of y, so the diamond goes at y (the target):
+# the ArchiMate styles put it at the source.
+@fun partOf this() {
+    partOf = this
+        | infer { ?x diagram:sourceHead diagram:NoHead ; diagram:targetHead diagram:DiamondHead }
+          where { ?x a archimate:CompositionRelationship }
+        | infer { ?x diagram:sourceHead diagram:NoHead ; diagram:targetHead diagram:OpenDiamondHead }
+          where { ?x a archimate:AggregationRelationship }
+} .
+
 # The diagram ?diagram with the rows in this (merged layers, groups and boxes), the arrows of the model and the look.
 @fun createDiagram this(?diagram, arch) {
     createDiagram = this
         | merge ({ ?diagram a diagram:Diagram })
         | archiArrows(arch)
         | showCaptions()
+        | partOf()
         | archStyle()
 } .

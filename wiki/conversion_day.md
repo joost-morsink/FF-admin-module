@@ -92,28 +92,21 @@ Each subprocess is supported by dedicated [checklists](./checklist) to ensure co
 
 ## Overview
 
-```arch(plantuml)
-$subprocess = (#in, #out, #transfer);
-$insteps = (#enter, #invest);
-$outsteps = (#liquidate, #exit);
-$steps = (#enter, #invest, #liquidate, #exit, #transfer);
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@prefix cd: <about://giveforgood.world/conversion_day#> .
+@prefix am: <about://giveforgood.world/admin_module#> .
+@prefix inv: <about://giveforgood.world/investments#> .
+@include "arch.ks" .
 
-conversion_day d $subprocess;
-$subprocess;
-#in d $insteps;
-#out d $outsteps;
-$insteps;
-$outsteps;
+process = {( g:conversion_day )} | createLayer(wiki, <#d>, 1)
+subprocesses = {( cd:in cd:out cd:transfer )} | createLayer(wiki, <#d>, 2)
+steps = {( cd:enter cd:invest cd:liquidate cd:exit )} | createLayer(wiki, <#d>, 3)
+services = {( g:investments g:event_store g:admin_ui )} | createLayer(wiki, <#d>, 4)
+applications = {( inv:bank_website am:component )} | createLayer(wiki, <#d>, 5)
 
-(event_store, investments) u $steps;
-
-admin_ui u 3 conversion_day;
-
-> component "G4g Admin Module" as Web 
-> component "Investment bank website" as Bank 
-> investments <|-. Bank
-> event_store <|-. Web
-> admin_ui <|-. Web
+diagram = process | merge subprocesses | merge steps | merge services | merge applications
+    | createDiagram(<#d>, wiki)
 ```
 
 ## Models

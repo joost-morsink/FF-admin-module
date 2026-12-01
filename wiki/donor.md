@@ -11,6 +11,9 @@ archimate:
   assigns:
   - to: website
     caption: uses
+  relates:
+  - to: motivation#donor
+    caption: stakeholder acts as
 ---
 
 # Donor

@@ -5,3 +5,9 @@ archimate:
   serves:
   - to: conversion_day#invest
   - to: conversion_day#liquidate
+"#bank_website":
+  layer: Application
+  type: Component
+  caption: Investment bank website
+  realizes:
+  - to: investments

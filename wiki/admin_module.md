@@ -14,32 +14,39 @@ archimate:
     - to: strategy#investment
     - to: strategy#payout
     - to: strategy#history
+"#component":
+    layer: Application
+    type: Component
+    caption: G4g Admin Module
+    realizes:
+    - to: admin_ui
+    - to: event_store
+    - to: calculator
+    - to: model_cache
 ---
 # Admin Module
 
 The admin module consist of several components, hosted on Microsoft Azure:
 
-```arch(plantuml)
->component "Admin Module" as Admin {
->    component "Asp.Net Core webapp" as AzWeb #Technology {
-        admin_ui;
->    }
->    component "Azure function app" as AzFnc1 #Technology {
-        admin_ui d calculator;
-        admin_ui d event_store;
-        calculator d (event_store, model_cache);
->    }
-    asb;
->    component "Azure function app" as AzFnc2 #Technology {
-        auto_import d (event_store, calculator);
->    }
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@include "arch.ks" .
 
-    (event_store, model_cache) d asb;
->}
+top = {( g:administrator <#admin> )} | createLayer(wiki, <#d>, 1)
+users = {( g:donor g:website )} | createLayer(wiki, <#d>, 2)
 
-administrator r admin_ui;
-donor r  website;
-calculator l website;
+admin = {( <#webapp> <#importer> )} | createBox(wiki, <#admin>, "Admin Module")
+functions = {( <#functions> )} | createLayer(wiki, <#admin>, 2)
+bus = {( g:asb )} | createLayer(wiki, <#admin>, 3)
+
+webapp = {( g:admin_ui )} | createBox(wiki, <#webapp>, "Asp.Net Core webapp")
+importer = {( g:auto_import )} | createBox(wiki, <#importer>, "Azure function app")
+fn = {( g:calculator )} | createBox(wiki, <#functions>, "Azure function app")
+fn2 = {( g:event_store g:model_cache )} | createLayer(wiki, <#functions>, 2)
+
+diagram = top | merge users | merge admin | merge functions | merge bus
+    | merge webapp | merge importer | merge fn | merge fn2
+    | createDiagram(<#d>, wiki)
 ```
 
 ## Technical Implementation

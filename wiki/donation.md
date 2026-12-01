@@ -49,6 +49,22 @@ difficulty: medium
     caption: Donating
     serves:
     - to: "#payment"
+"#wordpress":
+    layer: Application
+    type: Component
+    caption: WordPress
+    realizes:
+    - to: "#charity_repo"
+"#givewp":
+    layer: Application
+    type: Component
+    caption: GiveWP
+    realizes:
+    - to: "#donating_svc"
+    - to: "#charity_repo"
+    relates:
+    - to: "#wordpress"
+      caption: plugin
 ---
 
 # Donation
@@ -67,26 +83,20 @@ The donation process consists of several stages:
 
 These stages are supported by services for charity selection and donation processing.
 
-```arch(plantuml)
-$steps = (#select, #details, #payment, #thanks);
-$services = (#charity_repo, #donating_svc);
-donor;
+```diagram/ks
+@prefix g: <about://giveforgood.world/> .
+@prefix dn: <about://giveforgood.world/donation#> .
+@include "arch.ks" .
 
-> rectangle Web as "giveforgood.world" {
-    donor r #donate;
-    $steps;
-    #donate d $steps;
-    $steps d $services;
+top = {( g:donor <#web> )} | createLayer(wiki, <#d>, 1)
 
->    component Wordpress #Application
->    component GiveWp #Application
+web = {( dn:donate )} | createBox(wiki, <#web>, "giveforgood.world")
+steps = {( dn:select dn:details dn:payment dn:thanks )} | createLayer(wiki, <#web>, 2)
+services = {( dn:charity_repo dn:donating_svc )} | createLayer(wiki, <#web>, 3)
+components = {( dn:wordpress dn:givewp )} | createLayer(wiki, <#web>, 4)
 
->    Wordpress .u-|> donation__charity_repo
->    GiveWp .u-|> donation__donating_svc
->    GiveWp -l-> Wordpress : plugin
->    donation__charity_repo <|-. GiveWp
-
-> }
+diagram = top | merge web | merge steps | merge services | merge components
+    | createDiagram(<#d>, wiki)
 ```
 
 ## Donation Lifecycle
