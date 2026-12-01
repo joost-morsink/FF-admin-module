@@ -102,83 +102,9 @@ Currently, calculated models are not cached; instead, they are parameterized.
 Parameterization allows calculated models to efficiently reference partitioned models and minimize redundant computations.
 This approach improves performance and flexibility when working with large or complex model structures.
 
-```plantuml
-skinparam component {
-    style rectangle
-    backgroundColor<<Calculator>> #ffffcc
-    backgroundColor<<Partitioned>> #ffcccc
-}
-    component Donations2 << Partitioned >> 
-    component Donors2 << Partitioned >>
-    component OptionWorths2 << Partitioned >>
-    component DonorDashboardStats2 << Calculator >>
-    component DonationExistence << Calculator >>
-    component DonationRecords2 << Calculator >>
-
-    [Options] -[hidden]r-> [Donations2]
-
-    [Options] ---> [AggregatedDonationsAndTransfers]
-    [Options] --> [AmountsToTransfer]
-    [Options] ---> [DonationStatistics]
-    [Options] --> [MinimalExits]
-    [Options] --> [IdealOptionValuations]
-    [Options] --> [ValidationErrors]
-    [Options] --> [MonthlyDonations]
-    [Donations2] --> [AggregatedDonationsAndTransfers]
-    [Donations2] --> [DonationStatistics]
-    [Donations2] --> [ValidationErrors]
-    [Donations2] --> [CharityFractionSets]
-    [Donations2] --> [DonorDashboardStats2]
-    [Donations2] -r-> [DonationExistence] 
-    [Donations2] ----> [DonationRecords2] 
-
-    [Donors2] --> [DonorDashboardStats2]
-    [DonationRecords2] --> [DonorDashboardStats2]
-    [Charities] --> [AmountsToTransfer]
-    [Charities] --> [ValidationErrors]
-    [CharityFractionSets] --> [AmountsToTransfer]
-    [CharityFractionSets] --> [Allocations]
-    [Index] -l-> [ValidationErrors]
-    [Index] --> [AuditHistory]
-    [HistoryHash] --> [AuditHistory]
-    [OptionWorths2] --> [CumulativeInterest]
-    [OptionWorths2] --> [DonationStatistics]
-    [OptionWorths2] --> [IdealOptionValuations]
-    [OptionWorths2] --> [OptionWorthHistory]
-    [OptionWorths2] --> [CharityFractionSets]
-    [OptionWorths2] --> [DonationRecords2]
-    [IdealOptionValuations] --> [MinimalExits]
-    [CumulativeInterest] --> [OptionWorthHistory]
-    [OptionWorthHistory] --> [IdealOptionValuations]
-    [AmountsToTransfer] --> [ValidationErrors]
-    [CharityBalance] --> [ValidationErrors]
-
-    [OptionWorthHistory] --> [DonationRecords2]
-
-    url for AmountsToTransfer is [[models/amounts_to_transfer]]
-    url for DonorDashboardStats2 is [[models/donor_dashboard_stats]]
-    url for Donors2 is [[models/donors]]
-    url for Index is [[models/index]]
-    url for HistoryHash is [[models/history_hash]]
-    url for Options is [[models/options]]
-    url for ValidationErrors is [[models/validation_errors]]
-    url for Donations2 is [[models/donations]]
-    url for OptionWorths2 is [[models/option_worths]]
-    url for IdealOptionValuations is [[models/ideal_option_valuations]]
-    url for MinimalExits is [[models/minimal_exits]]
-    url for MonthlyDonations is [[models/monthly_donations]]
-    url for AggregatedDonationsAndTransfers is [[models/aggregated_donations_and_transfers]]
-    url for DonationStatistics is [[models/donation_statistics]]
-    url for CharityFractionSets is [[models/charity_fraction_sets]]
-    url for DonorDashboardStats2 is [[models/donor_dashboard_stats]]
-    url for DonationExistence is [[models/donation_existence]]
-    url for DonationRecords2 is [[models/donation_records]]
-    url for Charities is [[models/charities]]
-    url for Allocations is [[models/allocations]]
-    url for AuditHistory is [[models/audit_history]]
-    url for CumulativeInterest is [[models/cumulative_interest]]
-    url for OptionWorthHistory is [[models/option_worth_history]]
-    url for CharityBalance is [[models/charity_balance]]
+```diagram/ks
+@include "models/Module.ks" .
+diagram = code | merge wiki | model_dependencies(<#d>)
 ```
 
 _A data flow graph for all the models._ 

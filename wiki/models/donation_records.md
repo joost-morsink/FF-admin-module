@@ -1,7 +1,7 @@
 ---
 title: Donation Records
 author: J.W. Morsink
-about: clr:/Calculator/FfAdmin.Calculator/DonationRecords
+about: clr:/Calculator/FfAdmin.Calculator/DonationRecords2
 ---
 
 # Donation Records

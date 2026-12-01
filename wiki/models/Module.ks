@@ -62,3 +62,46 @@
 
     model_impact = events | merge models
 } .
+
+# The dependencies between the models of the calculator: an arrow from a model to every model that uses it. Processed models are cylinders
+# (partitioned ones red), calculated models (an IModelCalculator, not cached) yellow boxes. Only the models that a page is about are drawn
+# (superseded ones without a page are left out), and each links to its page.
+# Run it on the code graph merged with the wiki's, like model_impact.
+@fun model_dependencies this(?d) {
+    models = this
+        | construct { ?d diagram:contains ?m . ?m a diagram:Node ; rdfs:label ?l . }
+          where {
+            ?m arch:inAssembly <clr:/Calculator> ; rdfs:label ?l ;
+               arch:implements [ arch:genericDefinition ?gd ] .
+            [] schema:about ?m .
+            filter (?gd in (<clr:/Calculator.Core/FfAdmin.Calculator/IModel%601>,
+                            <clr:/Calculator.Core/FfAdmin.Calculator/IModel%603>,
+                            <clr:/Calculator.Core/FfAdmin.Calculator/IModelCalculator%602>))
+          }
+    look = this
+        | construct { ?m diagram:shape diagram:Cylinder } where {
+            from (models) { ?d diagram:contains ?m }
+            not { ?m arch:implements [ arch:genericDefinition <clr:/Calculator.Core/FfAdmin.Calculator/IModelCalculator%602> ] }
+          }
+        | merge (this | construct { ?m diagram:fill "light-dark(#ffcccc, #4a1f1f)" } where {
+            from (models) { ?d diagram:contains ?m }
+            ?m arch:implements [ arch:genericDefinition <clr:/Calculator.Core/FfAdmin.Calculator/IModel%603> ] .
+            not { ?m arch:implements [ arch:genericDefinition <clr:/Calculator.Core/FfAdmin.Calculator/IModel%601> ] }
+          })
+        | merge (this | construct { ?m diagram:fill "light-dark(#ffffcc, #4a4a12)" } where {
+            from (models) { ?d diagram:contains ?m }
+            ?m arch:implements [ arch:genericDefinition <clr:/Calculator.Core/FfAdmin.Calculator/IModelCalculator%602> ] .
+          })
+    links = this
+        | construct { ?m diagram:link ?p } where { from (models) { ?d diagram:contains ?m } ?p schema:about ?m . }
+    edges = this
+        | construct { ?d diagram:edge mint dependency(?u, ?m) . mint dependency(?u, ?m) diagram:source ?u ; diagram:target ?m . }
+          where {
+            from (models) { ?d diagram:contains ?m . ?d diagram:contains ?u }
+            ?m arch:hasNestedType*/arch:dependsOn ?u .
+            filter (?u != ?m)
+          }
+    model_dependencies = models | merge look | merge links | merge edges
+        | merge ({ ?d a diagram:Diagram })
+        | assert { <urn:models:edges> a diagram:Style ; diagram:appliesTo diagram:Edge ; diagram:routing diagram:Curved . }
+} .
