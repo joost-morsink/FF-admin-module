@@ -39,6 +39,8 @@ diagram Import
   rate -> newDonation "Yes"
   rate -> failed "No"
   newDonation -> success
+style edge
+    routing curved
 ```
 
 - Donations are fetched and checked for prior registration.

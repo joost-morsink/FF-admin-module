@@ -63,24 +63,25 @@ Circular dependencies between submodels at $t+1$ are not allowed.
 ```diagram/triplet
 use "archimate-styles.ttl"
 diagram Calculation
-  layer right
-    inputs
-      layer down
-        ModelT "Model @ t"
-          a archimate:DataObject
-        Event "Event" @"event"
-          a archimate:BusinessEvent
+  layer down
     other "Other models"
-      layer down
+      layer right
         OModelT "Other models @ t"
           a archimate:DataObject
         OModelT1 "Other models @ t+1"
           a archimate:DataObject
         note "No recursiveness on\nt+1 model dependencies" dashed
-    Calc "Model calculator"
-      a archimate:ApplicationService
-    ModelT1 "Model @ t+1"
-      a archimate:DataObject
+    layer right
+      inputs
+        layer down
+          ModelT "Model @ t"
+            a archimate:DataObject
+          Event "Event" @"event"
+            a archimate:BusinessEvent
+      Calc "Model calculator"
+        a archimate:ApplicationService
+      ModelT1 "Model @ t+1"
+        a archimate:DataObject
 
   ModelT -> Calc
   OModelT -> Calc

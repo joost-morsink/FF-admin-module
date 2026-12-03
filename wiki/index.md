@@ -28,12 +28,14 @@ diagram Domain
   Transfer "Transfer" @"transfer"  at 3,3
 
   Donor <>-- Donation "makes"
-  Option *-- Donation "invests"
-  Donation ~~> Charity "beneficiary"
+  Option *-- Donation "invests in"
+  Donation ~~> Charity "beneficiary of"
   Allocation --- Donation "on behalf of n"
   Allocation ~> Charity "for"
   Allocation ~> Option "by"
   Transfer ~> Charity "for"
+style edge
+  routing curved
 ```
 
 A [donor](./donor) makes a [donation](./donation), which is invested in an [investment option](./option) and designates a [charity](./charity) as the beneficiary.

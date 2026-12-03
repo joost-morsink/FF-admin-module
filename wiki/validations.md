@@ -59,7 +59,6 @@ Scenario: No useless capabilities
 ## Links
 
 No broken links, and each page is linked to.
-[Broken](./broken)
 
 ```val/ks/gherkin  
 Scenario: The wiki is not empty
