@@ -84,7 +84,7 @@
 # The look of every ArchiMate diagram of this wiki.
 @fun archStyle this() {
     archStyle = this
-        | merge (load "/archimate-styles.ttl")
+        | merge (load "archimate-styles.ttl")
         | assert {
             <urn:arch:edges> a diagram:Style ;
                 diagram:appliesTo diagram:Edge ;

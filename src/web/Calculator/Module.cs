@@ -10,3 +10,4 @@ global using FfAdmin.Calculator.Core;
 using System.Runtime.CompilerServices;
 
 [assembly:InternalsVisibleTo("Calculator.Test")]
+[assembly:InternalsVisibleTo("Calculator.Benchmarks")]

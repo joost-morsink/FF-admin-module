@@ -5,10 +5,12 @@
     Values: [
       {
         Amount: 1.31,
+        CharityFraction: 0.475,
         CharityFractions: {
           1: 0.6666666666666666666666666667,
           2: 0.3333333333333333333333333333
         },
+        G4gFraction: 0.05,
         OptionId: 1,
         Timestamp: DateTimeOffset_1
       }
@@ -18,10 +20,12 @@
     Values: [
       {
         Amount: 1.31,
+        CharityFraction: 0.475,
         CharityFractions: {
           1: 0.6666666666666666666666666667,
           2: 0.3333333333333333333333333333
         },
+        G4gFraction: 0.05,
         OptionId: 1,
         Timestamp: DateTimeOffset_1
       }
@@ -31,19 +35,23 @@
     Values: [
       {
         Amount: 1.31,
+        CharityFraction: 0.475,
         CharityFractions: {
           1: 0.6666666666666666666666666667,
           2: 0.3333333333333333333333333333
         },
+        G4gFraction: 0.05,
         OptionId: 1,
         Timestamp: DateTimeOffset_1
       },
       {
         Amount: 0.17,
+        CharityFraction: 0.475,
         CharityFractions: {
           1: 0.5745601915814681772128580639,
           2: 0.4254398084185318227871419361
         },
+        G4gFraction: 0.05,
         OptionId: 1,
         Timestamp: DateTimeOffset_2
       }
@@ -53,19 +61,23 @@
     Values: [
       {
         Amount: 1.31,
+        CharityFraction: 0.475,
         CharityFractions: {
           1: 0.6666666666666666666666666667,
           2: 0.3333333333333333333333333333
         },
+        G4gFraction: 0.05,
         OptionId: 1,
         Timestamp: DateTimeOffset_1
       },
       {
         Amount: 0.17,
+        CharityFraction: 0.475,
         CharityFractions: {
           1: 0.5745601915814681772128580639,
           2: 0.4254398084185318227871419361
         },
+        G4gFraction: 0.05,
         OptionId: 1,
         Timestamp: DateTimeOffset_2
       }

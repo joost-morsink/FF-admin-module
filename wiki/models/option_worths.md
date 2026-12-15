@@ -67,6 +67,9 @@ Donation details are indexed by donation id and structured as follows:
 Timestamp: The time the donation entered the option
 Share: The share of the donation in the option's worth
 IsEntered: Indicates whether the donation has entered the option
+Charities:
+  - Timestamp: The time the donation got this charity (the first entry is the time it entered the option)
+    CharityId: The charity of the donation from that time on
 @endyaml
 ```
 
@@ -91,7 +94,15 @@ A [new donation](../donation) is added to the `UnenteredDonations` collection of
 
 ### DONA_CANCEL
 
-A cancelled donation is removed from either the `UnenteredDonations` collection or the `DonationFractions` [fraction set](../fraction_set).
+A cancelled donation that has not entered yet is removed from the `UnenteredDonations` collection.
+A cancelled donation that has entered is unwound: its share is removed from `DonationFractionDivisor`, and the donated amount is taken from `Cash`, except for the part that has already been exited (this part is claimed back from the charities, see [AmountsToTransfer](./amounts_to_transfer)).
+`Cash` can become negative this way. Growth or loss of the donation since it entered stays with the remaining donations.
+
+### DONA_UPDATE_CHARITY
+
+For a donation that has entered, the new charity is added to the charity history in the donation details.
+This history is used to attribute the allocations of earlier exits to the charity the donation had at that time (see [DonationRecords](./donation_records)).
+A donation that has not entered yet only changes its charity in `UnenteredDonations`.
 
 ### META_NEW_OPTION
 

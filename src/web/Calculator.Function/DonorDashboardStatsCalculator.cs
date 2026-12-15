@@ -52,6 +52,7 @@ public class DonorDashboardStatsCalculator : BaseCalculator
     {
         var stream = await GetEventStream(branchName, baseSequence, null);
         var (charities, options) = await (GetModel<Charities>(stream), GetModel<Options>(stream));
+        await Finish(stream);
         
         return await Handle<DonorDashboardStats2.Stat, string>(request, branchName, baseSequence, donor,
             data => new DonorDashboard(donor, data, options, charities));

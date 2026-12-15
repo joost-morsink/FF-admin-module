@@ -107,6 +107,18 @@ public class ModelCache : IModelCache
     }
 
 
+    public async Task Prune(IReadOnlySet<int> keep)
+    {
+        if (!_options.PutEnabled)
+            return;
+        var indexes = await _service.GetHashesForBranch(_branch);
+        var kept = indexes.Hashes.Where(x => keep.Contains(x.Key)).ToImmutableDictionary();
+        if (kept.Count == indexes.Hashes.Count)
+            return;
+        await _service.PutHashesForBranch(_branch, new HashesForBranch(kept));
+        _hashes = GetHashes();
+    }
+
     public async Task Put(int index, IMetaModel metamodel, object model)
     {
         var type = metamodel.HeaderType;

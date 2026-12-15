@@ -14,3 +14,11 @@ src/web/.run
 .DS_Store
 .fake
 *.received.txt
+
+# Private material: never commit. docs/ holds the production event export and the analysis/plan documents.
+/docs/
+# Production-derived test data (pseudonymised history and the golden masters computed on it) is private.
+# The synthetic history and its golden master are committed.
+/src/web/Calculator.Test/golden/events.pseudonymised.jsonl
+/src/web/Calculator.Test/golden/local.*
+/src/web/Calculator.Test/golden/received/

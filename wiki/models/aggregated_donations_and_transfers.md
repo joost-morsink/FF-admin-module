@@ -32,7 +32,7 @@ Year:
 ```
 
 Amounts are stored per currency using the `MoneyBag` type, which maps currency codes to amounts.
-Negative amounts are used to represent cancellations or reversals.
+Negative amounts are used to represent cancellations or reversals. A cancellation is booked in the year of the donation, so that it cancels the original booking.
 
 ## Relationships
 

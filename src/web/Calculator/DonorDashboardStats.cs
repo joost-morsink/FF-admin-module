@@ -16,9 +16,14 @@ public class DonorDashboardStats2(IContext<Donors2,string, Donors2.Details> cDon
     public async ValueTask<Stat> Calculate(IContext context, string parameter)
     {
         var donations = (await cDonors.GetValue(context, parameter)).Values[parameter];
+        // A donor keeps the ids of cancelled donations; they no longer exist and have no records.
         var donationRecords = await Task.WhenAll(
-            donations.Select(async d => ((await cDonations.GetValue(context,d)).Values[d], await cDonationRecords.Calculate(context, d))));
-        var result = donationRecords.ToImmutableDictionary(t => t.Item1.Id, t => new StatDetail(t.Item1, t.Item2.Records));
+            donations.Select(async d =>
+            {
+                var donation = (await cDonations.GetValue(context, d)).Values.GetValueOrDefault(d);
+                return donation is null ? null : new StatDetail(donation, (await cDonationRecords.Calculate(context, d)).Records);
+            }));
+        var result = donationRecords.OfType<StatDetail>().ToImmutableDictionary(t => t.Donation.Id);
         return new(result);
     }
 }

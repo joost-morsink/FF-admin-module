@@ -48,8 +48,11 @@ public record AggregatedDonationsAndTransfers(ImmutableDictionary<AggregatedDona
             public ValueTask<Options> CurrentOptions => GetCurrent(cOptions);
 
             public async ValueTask<Donation> GetPreviousDonation(string id)
-                => (await GetCurrent(cDonations, await GetCurrent(cDonations), id)).Values[id];
+                => (await GetPrevious(cDonations, await GetPrevious(cDonations), id)).Values[id];
        
+            public async ValueTask<Donation?> FindPreviousDonation(string id)
+                => (await GetPrevious(cDonations, await GetPrevious(cDonations), id)).Values.GetValueOrDefault(id);
+
             protected override async ValueTask<AggregatedDonationsAndTransfers> NewDonation(AggregatedDonationsAndTransfers model, NewDonation e)
             {
                 var option = (await CurrentOptions).Values[e.Option];
@@ -59,9 +62,12 @@ public record AggregatedDonationsAndTransfers(ImmutableDictionary<AggregatedDona
 
             protected override async ValueTask<AggregatedDonationsAndTransfers> CancelDonation(AggregatedDonationsAndTransfers model, CancelDonation e)
             {
-                var donation = await GetPreviousDonation(e.Donation);
+                var donation = await FindPreviousDonation(e.Donation);
+                if (donation is null)
+                    return model;
                 var option = (await CurrentOptions).Values[donation.OptionId];
-                return model.AddDonated(new(e.Timestamp.Year, donation.CharityId), option.Currency, -donation.Amount);
+                // The cancellation reverses the donation, so it is booked in the year of the donation
+                return model.AddDonated(new(donation.Timestamp.Year, donation.CharityId), option.Currency, -donation.Amount);
             }
 
             protected override async ValueTask<AggregatedDonationsAndTransfers> UpdateCharityForDonation(AggregatedDonationsAndTransfers model, UpdateCharityForDonation e)

@@ -78,7 +78,8 @@ public class FractionSet : IReadOnlyDictionary<string, Real>
 
     public IEnumerator<KeyValuePair<string, Real>> GetEnumerator()
     {
-        foreach (var (key, value) in Fractions)
+        // Ordinal key order: anything that accumulates over the fractions must not depend on the per-process string hash seed
+        foreach (var (key, value) in Fractions.OrderBy(f => f.Key, StringComparer.Ordinal))
             yield return new KeyValuePair<string, Real>(key, value / Divisor);
     }
 
@@ -89,38 +90,42 @@ public class FractionSet : IReadOnlyDictionary<string, Real>
 
     public FractionSet Aggregate(Func<string, string> group)
     {
-        var q = Fractions.GroupBy(f => group(f.Key), f => f.Value)
+        var q = Fractions.OrderBy(f => f.Key, StringComparer.Ordinal).GroupBy(f => group(f.Key), f => f.Value)
             .ToImmutableDictionary(g => g.Key, g => g.Sum());
         return new(q, Divisor);
     }
 
     public ImmutableDictionary<string, FractionSet> Group(Func<string, string> group)
     {
-        var q = Fractions.GroupBy(f => group(f.Key))
+        var q = Fractions.OrderBy(f => f.Key, StringComparer.Ordinal).GroupBy(f => group(f.Key))
             .Select(g => (g.Key, Dictionary: g
                 .ToImmutableDictionary(
                     f => f.Key,
                     f => f.Value)))
             .ToImmutableDictionary(
                 d => d.Key,
-                d => new FractionSet(d.Dictionary, d.Dictionary.Values.Sum()));
+                d => new FractionSet(d.Dictionary, SumOrdered(d.Dictionary)));
         return q;
     }
+    /// <summary>The sum of the values in ordinal key order, so that it does not depend on the hash order of the dictionary.</summary>
+    internal static Real SumOrdered(IEnumerable<KeyValuePair<string, Real>> values)
+        => values.OrderBy(v => v.Key, StringComparer.Ordinal).Sum(v => v.Value);
+
     public FractionSet Filter(Func<string, bool> filter)
     {
         var q = Fractions.Where(f => filter(f.Key)).ToImmutableDictionary();
-        return new(q, q.Values.Sum());
+        return new(q, SumOrdered(q));
     }
     
     public FractionSet Normalize()
     {
-        var sum = Fractions.Values.Sum();
+        var sum = SumOrdered(Fractions);
         return Fractions.ToImmutableDictionary(x => x.Key, x => x.Value / sum);
     }
 
     public static implicit operator FractionSet(ImmutableDictionary<string, Real> dict)
     {
-        var sum = dict.Values.Sum();
+        var sum = SumOrdered(dict);
         return new(dict, sum);
     }
 

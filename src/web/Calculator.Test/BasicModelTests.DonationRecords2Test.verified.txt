@@ -33,8 +33,12 @@
       },
       {
         Allocation: {
-          Amount: 0.8733333333333333333333333333,
-          Charity: 1
+          Amount: 0.7901587301587301587301587302,
+          Beneficiaries: {
+            1: 0.7901587301587301587301587302
+          },
+          Charity: 1,
+          FfAmount: 0.0831746031746031746031746031
         },
         Entered: true,
         Timestamp: DateTimeOffset_6,
@@ -61,8 +65,12 @@
       },
       {
         Allocation: {
-          Amount: 0.0507009302753983605047434835,
-          Charity: 1
+          Amount: 0.0458722702491699452185774375,
+          Beneficiaries: {
+            1: 0.0458722702491699452185774375
+          },
+          Charity: 1,
+          FfAmount: 0.0048286600262284152861660460
         },
         Entered: true,
         Timestamp: DateTimeOffset_10,
@@ -111,8 +119,12 @@
       },
       {
         Allocation: {
-          Amount: 0.4366666666666666666666666667,
-          Charity: 2
+          Amount: 0.3950793650793650793650793651,
+          Beneficiaries: {
+            2: 0.3950793650793650793650793651
+          },
+          Charity: 2,
+          FfAmount: 0.0415873015873015873015873016
         },
         Entered: true,
         Timestamp: DateTimeOffset_6,
@@ -139,8 +151,12 @@
       },
       {
         Allocation: {
-          Amount: 0.0253504651376991802523717417,
-          Charity: 2
+          Amount: 0.0229361351245849726092887187,
+          Beneficiaries: {
+            2: 0.0229361351245849726092887187
+          },
+          Charity: 2,
+          FfAmount: 0.0024143300131142076430830230
         },
         Entered: true,
         Timestamp: DateTimeOffset_10,
@@ -183,8 +199,12 @@
       },
       {
         Allocation: {
-          Amount: 0.0469743022934512296214423874,
-          Charity: 2
+          Amount: 0.0425005592178844458479716838,
+          Beneficiaries: {
+            2: 0.0425005592178844458479716838
+          },
+          Charity: 2,
+          FfAmount: 0.0044737430755667837734707036
         },
         Entered: true,
         Timestamp: DateTimeOffset_10,
@@ -227,8 +247,12 @@
       },
       {
         Allocation: {
-          Amount: 0.0469743022934512296214423874,
-          Charity: 1
+          Amount: 0.0425005592178844458479716838,
+          Beneficiaries: {
+            1: 0.0425005592178844458479716838
+          },
+          Charity: 1,
+          FfAmount: 0.0044737430755667837734707036
         },
         Entered: true,
         Timestamp: DateTimeOffset_10,

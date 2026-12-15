@@ -24,6 +24,11 @@ Charity:
 @endyaml
 ```
 
+A charity with a partition is a [theme](../theme).
+The model always holds the current partition of each theme; it is updated by [`META_CHARITY_PARTITION`](../events/META_CHARITY_PARTITION).
+An empty partition, or a partition that only refers to the charity itself, turns the theme back into a regular charity.
+The current partitions are used when an option exits: see [Allocations](./allocations).
+
 ## Purpose
 
 The charities model enables:

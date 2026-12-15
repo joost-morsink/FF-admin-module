@@ -30,6 +30,17 @@ The model cache stores snapshots of model states at selected event indices, allo
 - Only events after the cached snapshot need to be processed to reach the desired state.
 - Snapshots are created based on a model caching strategy, which may be optimized between releases.
 
+## Writing
+
+- A request does not write to the cache while it calculates. What it calculated is queued on its own event stream, and written when the request ends (`Flush`).
+  By default the request waits for that (`SnapshotWrite = Await`); `Background` lets the response go first.
+- Only the positions the caching strategy wants are written: the head, the one before it, and a ladder of older positions whose gaps grow with the distance.
+  A bucket that was not changed between two positions, but is needed at a cache position, is stored there too, so that a later read does not have to calculate its way up from further down.
+- A failing write never fails the request; it is reported through `OnWriteError`.
+- After writing, the hash index of the branch is pruned to the same ladder, so it does not grow with every event. The data blobs stay; a dropped position is a cache miss.
+- Theories and as-of (prefix) streams share the cache with the real history only for the positions they have in common.
+- Concurrent requests for the same thing share one calculation, see [the calculator](./calculator#concurrent-requests).
+
 ## Benefits
 
 - Reduces computation time for complex calculations.
@@ -44,7 +55,8 @@ It is especially important for processes that involve branching event histories,
 ## Considerations
 
 - Cache invalidation and consistency must be managed carefully to ensure correctness.
-  - Invalidation is only needed when changes to software have been made, and should be done manually.
+  - Invalidation is only needed when changes to software have been made, and should be done manually (`RemoveModel` for the models whose value or shape changed).
+  - A release that changes values never ships together with an engine or performance change.
 - The cache should be updated whenever new events are added.
 - Storage and memory usage should be balanced against performance gains.
 

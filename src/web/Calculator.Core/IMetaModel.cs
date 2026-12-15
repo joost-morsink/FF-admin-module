@@ -13,6 +13,12 @@ public interface IMetaModel
     IEventProcessor GetProcessor(IServiceProvider serviceProvider);
     IEventProcessor GetDetailProcessor(IServiceProvider serviceProvider);
     Bucket? GetBucket(object header, object key);
+    /// <summary>
+    /// The number that decides the bucket of a key: <c>new Bucket(KeyHash(key), maskBits)</c> is the bucket of the key
+    /// under a mask of <c>maskBits</c> bits. It does not depend on the header, which lets the engine index which
+    /// events touch which bucket (see EventStream.TouchIndex).
+    /// </summary>
+    int KeyHash(object key);
     IEnumerable<object> GetKeysForEvent(Event e);
     bool IsMegaEvent(Event e) 
         => false;
@@ -28,6 +34,8 @@ public interface IMetaModel<T> : IMetaModel<T, Unit, T>
         => null;
     IEnumerable<Unit> IMetaModel<T, Unit, T>.GetKeysForEvent(Event e)
         => [Unit.Value];
+    int IMetaModel<T, Unit, T>.KeyHash(Unit key)
+        => 0;
     IEventProcessor<T> IMetaModel<T, Unit, T>.GetDetailProcessor(IServiceProvider serviceProvider)
         => GetProcessor(serviceProvider);
 }
@@ -58,6 +66,11 @@ public interface IMetaModel<THeader, TKey, TDetail> : IMetaModel
 
     Bucket? IMetaModel.GetBucket(object header, object key)
         => GetBucket((THeader)header, (TKey)key);
+
+    int KeyHash(TKey key);
+
+    int IMetaModel.KeyHash(object key)
+        => KeyHash((TKey)key);
 
     new IEnumerable<TKey> GetKeysForEvent(Event e);
 

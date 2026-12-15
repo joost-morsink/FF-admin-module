@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -41,7 +42,6 @@ public record HistoryHash : IModel<HistoryHash>
 
     private class Impl : EventProcessor<HistoryHash>
     {
-        private static readonly SHA256 Sha256 = SHA256.Create();
         protected override BaseCalculation GetCalculation(IContext previousContext, IContext currentContext)
         {
             return new Calc(previousContext, currentContext);
@@ -51,12 +51,19 @@ public record HistoryHash : IModel<HistoryHash>
         {
             protected override async ValueTask<HistoryHash> Default(HistoryHash model, Event e)
             {
-                using var ms = new MemoryStream();
-                ms.Write(model.Hash);
-                ms.Write(Encoding.UTF8.GetBytes(e.ToJsonString()));
-
-                var hash = Sha256.ComputeHash(ms.ToArray());
-                return new(hash);
+                // SHA256.HashData is stateless and thread safe (a shared SHA256 instance is not).
+                var json = e.ToJsonString();
+                var buffer = ArrayPool<byte>.Shared.Rent(model.Hash.Length + Encoding.UTF8.GetMaxByteCount(json.Length));
+                try
+                {
+                    model.Hash.CopyTo(buffer, 0);
+                    var length = model.Hash.Length + Encoding.UTF8.GetBytes(json, 0, json.Length, buffer, model.Hash.Length);
+                    return new(SHA256.HashData(buffer.AsSpan(0, length)));
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(buffer);
+                }
             }
         }
     }

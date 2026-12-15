@@ -8,3 +8,4 @@ global using System.Threading.Tasks;
 using System.Runtime.CompilerServices;
 
 [assembly:InternalsVisibleTo("Calculator.Test")]
+[assembly:InternalsVisibleTo("Calculator.Benchmarks")]

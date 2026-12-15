@@ -1,5 +1,6 @@
 ﻿[
   {
+    Created: 3,
     NumberOfDonations: 3,
     TotalUnentered: 25.0,
     Worths: {
@@ -42,6 +43,7 @@
     }
   },
   {
+    Created: 3,
     NumberOfDonations: 3,
     TotalUnentered: 10.0,
     Worths: {
@@ -92,6 +94,7 @@
     }
   },
   {
+    Created: 3,
     NumberOfDonations: 3,
     TotalUnentered: 10.0,
     Worths: {
@@ -117,6 +120,7 @@
     }
   },
   {
+    Created: 4,
     NumberOfDonations: 4,
     TotalUnentered: 20.0,
     Worths: {

@@ -23,17 +23,17 @@ public record DonationStatistics(ImmutableDictionary<string, DonationStatistic> 
         => new(Statistics.SetItem(currency,
             mutator(Statistics.GetValueOrDefault(currency, DonationStatistic.Empty(currency)))));
 
-    private class Impl(IContext<Donations2, string, Donations2.Details> cDonations, IContext<Options> cOptions, IContext<OptionWorths2> cOptionWorths) : EventProcessor<DonationStatistics>
+    private class Impl(IContext<Donations2, string, Donations2.Details> cDonations, IContext<Options> cOptions, IContext<OptionWorths2> cOptionWorths, IModelCalculator<DonationRecords2.Value, string> cDonationRecords) : EventProcessor<DonationStatistics>
     {
         protected override BaseCalculation GetCalculation(IContext previousContext, IContext currentContext)
         {
-            return new Calc(previousContext, currentContext, cDonations, cOptions, cOptionWorths);
+            return new Calc(previousContext, currentContext, cDonations, cOptions, cOptionWorths, cDonationRecords);
         }
 
-        private class Calc(IContext previousContext, IContext currentContext, IContext<Donations2, string, Donations2.Details> cDonations, IContext<Options> cOptions, IContext<OptionWorths2> cOptionWorths) : BaseCalculation(previousContext, currentContext)
+        private class Calc(IContext previousContext, IContext currentContext, IContext<Donations2, string, Donations2.Details> cDonations, IContext<Options> cOptions, IContext<OptionWorths2> cOptionWorths, IModelCalculator<DonationRecords2.Value, string> cDonationRecords) : BaseCalculation(previousContext, currentContext)
         {
-            public async ValueTask<Donation?> GetCurrentDonation(string id)
-                => (await GetCurrent(cDonations, await GetCurrent(cDonations), id)).Values.GetValueOrDefault(id);
+            public async ValueTask<Donation?> GetPreviousDonation(string id)
+                => (await GetPrevious(cDonations, await GetPrevious(cDonations), id)).Values.GetValueOrDefault(id);
             public ValueTask<Options> CurrentOptions => GetCurrent(cOptions);
             public ValueTask<OptionWorths2> CurrentOptionWorths => GetCurrent(cOptionWorths);
             
@@ -48,14 +48,22 @@ public record DonationStatistics(ImmutableDictionary<string, DonationStatistic> 
 
             protected override async ValueTask<DonationStatistics> CancelDonation(DonationStatistics model, CancelDonation e)
             {
-                var donation = await GetCurrentDonation(e.Donation);
+                var donation = await GetPreviousDonation(e.Donation);
                 if (donation is null)
                     return model;
                 var option = (await CurrentOptions).Values.GetValueOrDefault(donation.OptionId);
                 if (option is null)
                     return model;
-                return model.Mutate(option.Currency,
-                    s => s with {Worth = s.Worth - donation.Amount, Amount = s.Amount - donation.Amount});
+                // What has been allocated out of the donation is claimed back
+                var exited = await cDonationRecords.ExitedAllocations(PreviousContext, e.Donation);
+                return await UpdateWorth(model.Mutate(option.Currency,
+                        s => s with
+                        {
+                            Amount = s.Amount - donation.Amount,
+                            Allocated = s.Allocated - exited.CharityAmount,
+                            FfAllocated = s.FfAllocated - exited.FfAmount
+                        }),
+                    option.Currency);
             }
 
             protected override async ValueTask<DonationStatistics> ConvExit(DonationStatistics model, ConvExit e)
@@ -63,13 +71,19 @@ public record DonationStatistics(ImmutableDictionary<string, DonationStatistic> 
                 var option = (await CurrentOptions).Values.GetValueOrDefault(e.Option);
                 if (option is null)
                     return model;
-                return await UpdateWorth(model.Mutate(option.Currency, s => s with {Allocated = s.Allocated + e.Amount})
+                // Same split as AmountsToTransfer: the charity fraction goes to charities, the future fund fraction to Give for Good
+                var total = option.CharityFraction + option.G4gFraction;
+                var ff = total == 0 ? 0 : e.Amount * option.G4gFraction / total;
+                return await UpdateWorth(model.Mutate(option.Currency,
+                        s => s with {Allocated = s.Allocated + e.Amount - ff, FfAllocated = s.FfAllocated + ff})
                     , option.Currency);
             }
 
             protected override async ValueTask<DonationStatistics> ConvTransfer(DonationStatistics model,ConvTransfer e)
             {
-                return model.Mutate(e.Currency, s => s with {Transferred = s.Transferred + e.Amount});
+                return e.Charity == "FF"
+                    ? model.Mutate(e.Currency, s => s with {FfTransferred = s.FfTransferred + e.Amount})
+                    : model.Mutate(e.Currency, s => s with {Transferred = s.Transferred + e.Amount});
             }
 
             protected override ValueTask<DonationStatistics> ConvEnter(DonationStatistics model, ConvEnter e)
@@ -82,6 +96,12 @@ public record DonationStatistics(ImmutableDictionary<string, DonationStatistic> 
                 => UpdateWorthByOptionId(model, e.Option);
 
             protected override ValueTask<DonationStatistics> PriceInfo(DonationStatistics model, PriceInfo e)
+                => UpdateWorthByOptionId(model, e.Option);
+
+            protected override ValueTask<DonationStatistics> ConvInflation(DonationStatistics model, ConvInflation e)
+                => UpdateWorthByOptionId(model, e.Option);
+
+            protected override ValueTask<DonationStatistics> IncreaseCash(DonationStatistics model, IncreaseCash e)
                 => UpdateWorthByOptionId(model, e.Option);
 
             private async ValueTask<DonationStatistics> UpdateWorthByOptionId(DonationStatistics model, string optionId)

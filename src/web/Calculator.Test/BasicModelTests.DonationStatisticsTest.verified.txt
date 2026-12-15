@@ -75,9 +75,10 @@
   {
     Statistics: {
       EUR: {
-        Allocated: 1.31,
+        Allocated: 1.1852380952380952380952380952,
         Amount: 35.0,
         Currency: EUR,
+        FfAllocated: 0.1247619047619047619047619048,
         Worth: 36.19
       }
     }

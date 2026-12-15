@@ -124,13 +124,36 @@ This allows all derived model data to be efficiently indexed and retrieved using
 
 The calculator uses a caching strategy, delegating storage and retrieval of model states to the [Model cache](./model_cache).
 
+### Evaluation
+
+Models are evaluated lazily and pulled: a request for a model at a position asks the processor, which asks the models it depends on, at that position or the one before.
+A context per position remembers what has been calculated there.
+For a partitioned model, the value of a bucket at a position is the value at the position before it, unless the event has a key in the bucket (or is a *mega event*, which touches every bucket, such as `ConvEnter`).
+
+Walking back one position at a time to find the last change of a bucket, and remembering the unchanged value at every position, costs time and memory quadratic in the length of the history.
+Instead, the calculator keeps a *touch index* per partitioned model: for each bucket, the sorted positions of the events that may have changed it.
+The index is built lazily from the requested position downwards, so a warm cache never scans the whole history.
+A lookup jumps to the last change, or to the nearest position for which the [Model cache](./model_cache) has the bucket, and only the positions that really change the bucket are calculated.
+This keeps a cold calculation linear in the number of events (about 0.2 s for 3 300 events, 1.3 s for 18 000).
+
+- The index only knows keys (`IMetaModel.KeyHash`), not the mask over time. That is sufficient: a bucket of a finer mask only holds the keys that match its index. When the mask has grown since, the coarser bucket that is found is cleaned to the finer one.
+- The mask of a partitioned model never shrinks (it follows the highest number of entries ever created, not the current number), so a bucket is never rebuilt from half of a coarser one.
+- Sums over dictionaries are made in key order, so a model has the same value (down to the last decimal) in every process.
+
+### Concurrent requests
+
+Several requests for the same history and model that arrive at the same time (for example on an empty model cache) share one calculation (`SingleFlight`).
+The key is the history hash plus what is asked, so a request can only share with a request that has exactly the same content, including a prefix or hypothetical events.
+Only work in flight is shared: a failure is not remembered, and a caller that stops waiting does not cancel the others.
+This works within one process.
+
 ## Theories
 
 A theory enables the calculator to compute models based on a current state plus hypothetical events that have not yet been imported into the [Event store](./event_store).
 The [`ValidationErrors` model](./models/validation_errors) is used to validate these events before import, ensuring consistency and correctness.
 Theories also support calculations such as [`MinimalExits`](./models/minimal_exits) for investment options.
 
-Results from theory-based calculations are not stored in the [Model cache](./model_cache).
+Results from theory-based calculations are not stored in the [Model cache](./model_cache): a theory stream only reads and writes the cache for the positions it has in common with the real history.
 
 ## Partitioning
 

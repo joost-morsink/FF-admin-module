@@ -14,7 +14,7 @@ public class MetaModels
     public IEnumerable<Type> AvailableTypes
         => _metaModelDictionary.Keys;
 
-    public static int MaskBitsForCount(int count, int averagePerBucket = 16, int minimumBuckets = 4)
+    public static int MaskBitsForCount(int count, int averagePerBucket = 32, int minimumBuckets = 4)
         => Math.Max(minimumBuckets, (int)Math.Floor(Math.Log2((count - 1.0) / averagePerBucket + 1)));
-
+    
 }

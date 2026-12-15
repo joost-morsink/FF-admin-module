@@ -19,8 +19,10 @@ DonationRecord:
   entered: Whether the donation was entered into the option (bool)
   worth: Value of the donation at the time of the event (decimal)
   allocation:
-    charity: Charity receiving the allocation (string, optional)
-    amount: Amount allocated to the charity (decimal, optional)
+    charity: Charity the donation was made to (string, optional)
+    amount: Amount allocated to charities (decimal, optional)
+    ffAmount: Amount allocated to Give for Good (decimal, optional)
+    beneficiaries: The amount per ultimate beneficiary, when the charity is a theme (mapping, optional)
 @endyaml
 ```
 
@@ -36,6 +38,7 @@ The model is calculated by replaying relevant events:
 - The initial donation is recorded with its timestamp and amount.
 - For each event in the option's worth history (such as exits or liquidations), the donation's value and any allocations are updated.
 - Allocations are calculated proportionally based on the donation's share and the option's divisor at the time of the event.
+- For an exit, the option fractions and the partitions of the themes are taken from the [allocation](./allocations) that was made at that exit, so the records always show what was allocated at the time. The charity of the donation at the time of the exit is taken from the charity history in the [OptionWorths2](./option_worths) donation details, so a later [`DONA_UPDATE_CHARITY`](../events/DONA_UPDATE_CHARITY) does not change earlier allocations. The result matches [AmountsToTransfer](./amounts_to_transfer).
 
 ## What feeds this model
 

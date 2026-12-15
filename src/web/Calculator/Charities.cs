@@ -46,8 +46,12 @@ public record Charities(ImmutableDictionary<string, Charity> Values) : IModel<Ch
             protected override async ValueTask<Charities> CharityPartition(Charities model, CharityPartition e)
             {
                 var charity = model.Values[e.Charity];
-                return new(model.Values.SetItem(charity.Id,
-                    charity with {Fractions = e.Partitions.ToImmutableDictionary(p => p.Holder, p => (Real)p.Fraction)}));
+                // An empty partition, or one that only refers to the charity itself, restores a regular charity.
+                var isRegular = e.Partitions.All(p => p.Holder == charity.Id);
+                FractionSet? fractions = null;
+                if (!isRegular)
+                    fractions = e.Partitions.ToImmutableDictionary(p => p.Holder, p => (Real)p.Fraction);
+                return new(model.Values.SetItem(charity.Id, charity with {Fractions = fractions}));
             }
         }
     }

@@ -20,6 +20,9 @@ public class EventProcessor<T> : IEventProcessor<T>
 
     protected class BaseCalculation(IContext previousContext, IContext currentContext)
     {
+        /// <summary>The context before the event, for calculations that need to hand it to a model calculator.</summary>
+        protected IContext PreviousContext => previousContext;
+
         protected ValueTask<C> GetCurrent<C>(IContext<C> context)
             where C : class
             => context.GetValue(currentContext);

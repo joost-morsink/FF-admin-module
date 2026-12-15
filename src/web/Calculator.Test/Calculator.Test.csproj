@@ -3,11 +3,13 @@
     <PropertyGroup>
         <IsPackable>false</IsPackable>
         <RootNamespace>FfAdmin.Calculator.Test</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="FluentAssertions" Version="6.12.1" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="8.0.1" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
         <PackageReference Include="MSTest.TestAdapter" Version="3.5.1" />
         <PackageReference Include="MSTest.TestFramework" Version="3.5.1" />
@@ -21,6 +23,19 @@
     <ItemGroup>
       <ProjectReference Include="..\Common\Common.csproj" />
       <ProjectReference Include="..\Calculator\Calculator.csproj" />
+      <ProjectReference Include="..\ModelCache.Abstractions\ModelCache.Abstractions.csproj" />
+    </ItemGroup>
+
+    <!-- The real cache implementation is compiled into the tests (linked source), so that the cache path is tested
+         with the production semantics instead of a copy. The Functions host project itself is not referenced. -->
+    <ItemGroup>
+      <Compile Include="..\Calculator.Function\ModelCache.cs" Link="Linked\ModelCache.cs" />
+      <Compile Include="..\Calculator.Function\CachedModelCache.cs" Link="Linked\CachedModelCache.cs" />
+      <Compile Include="..\Calculator.Function\ModelCacheOptions.cs" Link="Linked\ModelCacheOptions.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Include="golden\**" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>

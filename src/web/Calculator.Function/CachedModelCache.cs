@@ -40,6 +40,9 @@ public class CachedModelCache(string prefix, IModelCache inner, IMemoryCache mem
     public Task<object?> Get(int index, IMetaModel model, Bucket bucket)
         => GetOrCreateAsync($"{prefix}.{index}.{model.HeaderType.Name}.{bucket.Name}", () => inner.Get(index, model, bucket));
 
+    public Task Prune(IReadOnlySet<int> keep)
+        => inner.Prune(keep);
+
     public Task Put(int index, IMetaModel metamodel, object model)
     {
         Set($"{prefix}.{index}.{metamodel.HeaderType.Name}", model);

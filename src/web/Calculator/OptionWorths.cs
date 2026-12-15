@@ -141,9 +141,13 @@ public record OptionWorth(
     public Real TotalWorth => Invested + Cash;
 }
 
-public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, ImmutableDictionary<string, OptionWorths2.Header> Worths)
+public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, ImmutableDictionary<string, OptionWorths2.Header> Worths,
+        int Created = 0)
     : IModel<OptionWorths2, string, OptionWorths2.Details>
 {
+    /// <summary>The most donations that ever existed at once: the bucket mask never shrinks (see Donations2).</summary>
+    public int Peak() => Math.Max(Created, NumberOfDonations);
+
     static IMetaModel IModel.GetMetaModel()
         => GetMetaModel();
 
@@ -155,7 +159,7 @@ public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, Immutabl
         public static Meta Instance { get; } = new();
 
         public int MaskBits(OptionWorths2 header)
-            => Math.Max(4, (int)Math.Floor(Math.Log2((header.NumberOfDonations - 1.0) / 16 + 1)));
+            => MetaModels.MaskBitsForCount(header.Peak());
 
         public OptionWorths2 Empty => new(0, 0, ImmutableDictionary<string, Header>.Empty);
         public Details EmptyDetail => new(ImmutableDictionary<string, EnteredDonation>.Empty);
@@ -164,7 +168,9 @@ public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, Immutabl
             => GetBucket(key, MaskBits(header));
 
         private Bucket GetBucket(string key, int maskBits)
-            => new(key.GetNumeric(), maskBits);
+            => new(KeyHash(key), maskBits);
+        public int KeyHash(string key)
+            => key.GetNumeric();
 
         public IEnumerable<string> GetKeysForEvent(Event e)
         {
@@ -208,8 +214,19 @@ public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, Immutabl
 
     public record Details(ImmutableDictionary<string, EnteredDonation> Shares);
 
-    public record EnteredDonation(DateTimeOffset? Timestamp, Real Share)
+    /// <summary>
+    /// The shares of a donation in an option. <c>Charities</c> is the history of the charity of the donation, starting
+    /// at the moment it entered, so allocations can be attributed to the charity the donation had at the time of an exit.
+    /// </summary>
+    public record EnteredDonation(DateTimeOffset? Timestamp, Real Share, ImmutableList<CharityAssignment> Charities)
     {
+        public EnteredDonation(DateTimeOffset? timestamp, Real share) : this(timestamp, share, ImmutableList<CharityAssignment>.Empty)
+        {
+        }
+
+        public string? CharityAt(DateTimeOffset timestamp)
+            => Charities.LastOrDefault(c => c.Timestamp <= timestamp)?.CharityId;
+
         public bool IsEntered => Timestamp.HasValue;
 
         public EnteredDonation() : this(null, 0)
@@ -217,16 +234,26 @@ public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, Immutabl
         }
     }
 
+    public record CharityAssignment(DateTimeOffset Timestamp, string CharityId);
+
     public record Entering(Real Divisor, Real Factor, ImmutableList<Donation> Donations);
 
-    private class Impl : EventProcessor<OptionWorths2>
+    private class Impl(
+        IContext<Donations2, string, Donations2.Details> cDonations,
+        IContext<OptionWorths2, string, Details> cDetails,
+        IModelCalculator<DonationRecords2.Value, string> cDonationRecords) : EventProcessor<OptionWorths2>
     {
         protected override BaseCalculation GetCalculation(IContext previousContext, IContext currentContext)
         {
-            return new Calc(previousContext, currentContext);
+            return new Calc(previousContext, currentContext, cDonations, cDetails, cDonationRecords);
         }
 
-        private sealed class Calc(IContext previousContext, IContext currentContext)
+        private sealed class Calc(
+            IContext previousContext,
+            IContext currentContext,
+            IContext<Donations2, string, Donations2.Details> cDonations,
+            IContext<OptionWorths2, string, Details> cDetails,
+            IModelCalculator<DonationRecords2.Value, string> cDonationRecords)
             : BaseCalculation(previousContext, currentContext)
         {
             protected override ValueTask<OptionWorths2> NewOption(OptionWorths2 model, NewOption e)
@@ -247,28 +274,64 @@ public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, Immutabl
                                 new Donation(e.Donation, e.Timestamp, e.Execute_timestamp, e.Option, e.Charity,
                                     (Real)e.Exchanged_amount, e.Currency, (Real)e.Amount)),
                             EnteringDonations = null
-                        })));
+                        }),
+                    model.Peak() + 1));
 
-            protected override ValueTask<OptionWorths2> CancelDonation(OptionWorths2 model, CancelDonation e)
+            protected override async ValueTask<OptionWorths2> CancelDonation(OptionWorths2 model, CancelDonation e)
             {
-                var search = (from w in model.Worths.Keys
-                    from ud in model.Worths[w].UnenteredDonations
-                    where ud.Id == e.Donation
-                    select (option: w, donation: ud)).FirstOrDefault();
-                if (search is (null, _) or (_, null))
-                    return new(model);
+                var donations = await GetPrevious(cDonations);
+                var donation = (await GetPrevious(cDonations, donations, e.Donation)).Values.GetValueOrDefault(e.Donation);
+                if (donation is null || !model.Worths.TryGetValue(donation.OptionId, out var worth))
+                    return model;
 
-                var updatedWorth = model.Worths[search.option] with
+                var unentered = worth.UnenteredDonations.FirstOrDefault(d => d.Id == e.Donation);
+                if (unentered is not null)
+                    return model with
+                    {
+                        NumberOfDonations = model.NumberOfDonations - 1, Created = model.Peak(),
+                        Worths = model.Worths.SetItem(donation.OptionId,
+                            worth with {UnenteredDonations = worth.UnenteredDonations.Remove(unentered), EnteringDonations = null}),
+                        TotalUnentered = model.TotalUnentered - unentered.Amount
+                    };
+
+                // The donation has entered: the donated amount is taken from the cash, except for the part that has
+                // already been exited. That part is clawed back from the charities (see AmountsToTransfer).
+                var previousHeader = await GetPrevious(cDetails);
+                var share = (await GetPrevious(cDetails, previousHeader, e.Donation)).Shares.GetValueOrDefault(e.Donation);
+                if (share is not {IsEntered: true})
+                    return model with {NumberOfDonations = model.NumberOfDonations - 1, Created = model.Peak()};
+                var exited = await cDonationRecords.ExitedAllocations(PreviousContext, e.Donation);
+                return model with
                 {
-                    UnenteredDonations = model.Worths[search.option].UnenteredDonations.Remove(search.donation), EnteringDonations = null
+                    NumberOfDonations = model.NumberOfDonations - 1, Created = model.Peak(),
+                    Worths = model.Worths.SetItem(donation.OptionId, worth with
+                    {
+                        Cash = worth.Cash - donation.Amount + exited.CharityAmount + exited.FfAmount,
+                        DonationFractionDivisor = worth.DonationFractionDivisor - share.Share,
+                        EnteringDonations = null
+                    })
                 };
+            }
 
-                return new(model with
+            protected override ValueTask<OptionWorths2> UpdateCharityForDonation(OptionWorths2 model, UpdateCharityForDonation e)
+            {
+                // Only donations that have not entered yet are kept in the header.
+                // Entered donations are handled by CharityFractionSets, using the shares in the details.
+                foreach (var (optionId, worth) in model.Worths)
                 {
-                    NumberOfDonations = model.NumberOfDonations - 1,
-                    Worths = model.Worths.SetItem(search.option, updatedWorth),
-                    TotalUnentered = model.TotalUnentered - search.donation.Amount
-                });
+                    var donation = worth.UnenteredDonations.FirstOrDefault(d => d.Id == e.Donation);
+                    if (donation is null)
+                        continue;
+                    var updated = worth with
+                    {
+                        UnenteredDonations =
+                        worth.UnenteredDonations.Replace(donation, donation with {CharityId = e.Charity}),
+                        EnteringDonations = null
+                    };
+                    return new(model with {Worths = model.Worths.SetItem(optionId, updated)});
+                }
+
+                return new(model);
             }
 
             protected override ValueTask<OptionWorths2> ConvEnter(OptionWorths2 model, ConvEnter e)
@@ -277,7 +340,14 @@ public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, Immutabl
                 var split = worth.UnenteredDonations.ToLookup(d => d.ExecuteTimestamp <= e.Timestamp);
                 var entering = split[true].Sum(d => d.Amount);
                 if (entering == 0m)
-                    return new(model);
+                    return new(model with
+                    {
+                        Worths = model.Worths.SetItem(e.Option,
+                            worth with
+                            {
+                                Timestamp = e.Timestamp, Invested = e.Invested_amount, EnteringDonations = null
+                            })
+                    });
 
                 var factor = (worth with {Invested = e.Invested_amount}).CalculateFactor();
 
@@ -359,6 +429,12 @@ public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, Immutabl
             protected override ValueTask<Details> CancelDonation(Details model, CancelDonation e)
                 => new(new Details(model.Shares.Remove(e.Donation)));
 
+            protected override ValueTask<Details> UpdateCharityForDonation(Details model, UpdateCharityForDonation e)
+                => new(model.Shares.TryGetValue(e.Donation, out var share) && share.IsEntered
+                    ? new Details(model.Shares.SetItem(e.Donation,
+                        share with {Charities = share.Charities.Add(new CharityAssignment(e.Timestamp, e.Charity))}))
+                    : model);
+
             protected override async ValueTask<Details> ConvEnter(Details model, ConvEnter e)
             {
                 var optionWorth = await CurrentOptionWorthFor(e.Option);
@@ -380,7 +456,8 @@ public record OptionWorths2(int NumberOfDonations, Real TotalUnentered, Immutabl
                         continue;
                     }
 
-                    newDetails[share.Key] = new(e.Timestamp, donation.Amount / factor);
+                    newDetails[share.Key] = new(e.Timestamp, donation.Amount / factor,
+                        ImmutableList.Create(new CharityAssignment(e.Timestamp, donation.CharityId)));
                 }
 
                 return new(newDetails.ToImmutable());

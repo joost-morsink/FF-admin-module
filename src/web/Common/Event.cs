@@ -15,7 +15,14 @@ namespace FfAdmin.Common
     public abstract class Event
     {
         public abstract EventType Type { get; }
-        public DateTimeOffset Timestamp { get; set; } = DateTimeOffset.UtcNow;
+        private DateTimeOffset _timestamp = DateTimeOffset.UtcNow;
+
+        /// <summary>Always UTC: the history hash is computed over the serialized event, which must not depend on the offset it arrived with.</summary>
+        public DateTimeOffset Timestamp
+        {
+            get => _timestamp;
+            set => _timestamp = value.ToUniversalTime();
+        }
 
         public static async Task<Event[]> ReadAll(Stream stream, JsonSerializerOptions? options = null)
         {
@@ -27,7 +34,7 @@ namespace FfAdmin.Common
             {
                 if (!string.IsNullOrWhiteSpace(str))
                 {
-                    var e = JsonSerializer.Deserialize<JsonDocument>(str, opts);
+                    using var e = JsonSerializer.Deserialize<JsonDocument>(str, opts);
                     if (e != null)
                         res.Add(ReadFrom(e, options));
                 }
@@ -84,7 +91,6 @@ namespace FfAdmin.Common
 
         public string ToJsonString(JsonSerializerOptions? options = null)
         {
-            Timestamp = Timestamp.ToUniversalTime();
             return JsonSerializer.Serialize(this, GetType(), options ?? DefaultJsonOptions);
         }
     }

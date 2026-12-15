@@ -22,12 +22,3 @@ services:
     volumes:
     - ./pgadmin:/var/lib/pgadmin
     - ./src/database:/var/lib/pgadmin/storage/postgres_toekomstfonds.nl
-  web: 
-    build:
-      context: ./src/web
-    restart: unless-stopped
-    ports:
-    - "8081:80"
-    volumes:
-    - ./events:/app/data
-

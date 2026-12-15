@@ -48,7 +48,11 @@ public record Donations(ImmutableDictionary<string, Donation> Values) : IModel<D
 public record Donation(string Id, DateTimeOffset Timestamp, DateTimeOffset ExecuteTimestamp, string OptionId,
     string CharityId, Real Amount, string OriginalCurrency, Real OriginalAmount);
     
-public record Donations2(int NumberOfDonations) : IModel<Donations2, string, Donations2.Details>
+/// <param name="NumberOfDonations">The donations that exist now.</param>
+/// <param name="Created">The most donations that ever existed at once. The bucket mask is derived from it, so that the
+/// mask never shrinks: when it did, the coarser buckets were built from only one of their two halves.
+/// (Zero in data stored before it was introduced; <see cref="Peak()"/> covers that.)</param>
+public record Donations2(int NumberOfDonations, int Created = 0) : IModel<Donations2, string, Donations2.Details>
 {
     public static IMetaModel<Donations2, string, Details> GetMetaModel()
         => Meta.Instance;
@@ -59,7 +63,7 @@ public record Donations2(int NumberOfDonations) : IModel<Donations2, string, Don
     {
         public static Meta Instance { get; } = new();
         public int MaskBits(Donations2 header)
-            => Math.Max(4, (int)Math.Floor(Math.Log2((header.NumberOfDonations - 1.0) / 16 + 1)));
+            => MetaModels.MaskBitsForCount(header.Peak());
         
         public Donations2 Empty => new(0);
         public Details EmptyDetail => new(ImmutableDictionary<string, Donation>.Empty);
@@ -67,7 +71,9 @@ public record Donations2(int NumberOfDonations) : IModel<Donations2, string, Don
         public Bucket? GetBucket(Donations2 header, string key)
             => GetBucket(key, MaskBits(header));
         private Bucket GetBucket(string key, int maskBits)
-            => new (key.GetNumeric(), maskBits);
+            => new(KeyHash(key), maskBits);
+        public int KeyHash(string key)
+            => key.GetNumeric();
         public IEnumerable<string> GetKeysForEvent(Event e)
             => e switch
             {
@@ -87,8 +93,9 @@ public record Donations2(int NumberOfDonations) : IModel<Donations2, string, Don
             => new(detail.Values.Where(kvp => GetBucket(kvp.Key, bucket.MaskBits) == bucket).ToImmutableDictionary());
 
     }
-    public Donations2 Increment() => new(NumberOfDonations + 1);
-    public Donations2 Decrement() => new(NumberOfDonations - 1);
+    public int Peak() => Math.Max(Created, NumberOfDonations);
+    public Donations2 Increment() => new(NumberOfDonations + 1, Peak() + 1);
+    public Donations2 Decrement() => new(NumberOfDonations - 1, Peak());
     public record Details(ImmutableDictionary<string, Donation> Values);
     
     private class HeaderProcessor : EventProcessor<Donations2>

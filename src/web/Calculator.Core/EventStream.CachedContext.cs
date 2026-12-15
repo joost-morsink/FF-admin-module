@@ -20,17 +20,26 @@ public partial class EventStream
             _index = index;
         }
 
-        public async ValueTask<object?> GetContext(Type type)
+        private readonly object _gate = new();
+
+        /// <summary>The context that calculates what the cache does not have.</summary>
+        internal ICalculatingContext Inner => (ICalculatingContext) _inner;
+
+        /// <summary>The model from the cache, or null. Hits are remembered.</summary>
+        internal async ValueTask<object?> TryGetCached(Type type)
         {
-            if(await _parent._modelCache.Get(_index, _parent._metaModels.Get(type)!) is { } model)
-            {
+            lock (_gate)
+                if (_values.Values.TryGetValue(type, out var known))
+                    return known;
+            var model = await _parent._modelCache.Get(_index, _parent._metaModels.Get(type)!);
+            if (model is null)
+                return null;
+            lock (_gate)
                 _values = _values.Set(type, model);
-                return model;
-            }
-            return await _inner.GetContext(type);
+            return model;
         }
 
-        public async ValueTask<object?> GetContext(object header, object key)
+        internal async ValueTask<object?> TryGetCached(object header, object key)
         {
             var type = header.GetType();
             var metaModel = _parent._metaModels.Get(type);
@@ -39,14 +48,22 @@ public partial class EventStream
             var bucket = metaModel.GetBucket(header, key);
             if (bucket is null)
                 throw new ArgumentException($"Cannot find bucket for model type {type} with key {key}.");
-            if(await _parent._modelCache.Get(_index, metaModel, bucket.Value) is { } model)
-            {
-                _bucketValues = _bucketValues.Set(header.GetType(), bucket.Value, model);
-                return model;
-            }
-            
-            return await _inner.GetContext(header, key);
+            lock (_gate)
+                if (_bucketValues.Contains(type, bucket.Value))
+                    return _bucketValues.Get(type, bucket.Value);
+            var model = await _parent._modelCache.Get(_index, metaModel, bucket.Value);
+            if (model is null)
+                return null;
+            lock (_gate)
+                _bucketValues = _bucketValues.Set(type, bucket.Value, model);
+            return model;
         }
+
+        public async ValueTask<object?> GetContext(Type type)
+            => await TryGetCached(type) ?? await _inner.GetContext(type);
+
+        public async ValueTask<object?> GetContext(object header, object key)
+            => await TryGetCached(header, key) ?? await _inner.GetContext(header, key);
 
         public IEnumerable<Type> AvailableContexts => _parent._metaModels.AvailableTypes;
         public ValueTask<IContext> Previous => _previous.Value;

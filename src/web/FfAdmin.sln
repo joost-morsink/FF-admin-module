@@ -5,7 +5,6 @@ VisualStudioVersion = 16.0.810.4
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{EA20B500-9079-43EE-B63C-E303632418AB}"
 	ProjectSection(SolutionItems) = preProject
-		Dockerfile = Dockerfile
 		Directory.Build.props = Directory.Build.props
 		.editorconfig = .editorconfig
 	EndProjectSection

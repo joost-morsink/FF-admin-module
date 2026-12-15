@@ -39,6 +39,8 @@ DonationStatistics:
 ## Implementation Notes
 
 - Each event affecting donations (new, cancel, transfer, exit) updates the relevant statistics per currency.
+- `Allocated` and `Transferred` only contain the amounts for charities; the amounts for Give for Good are in `FfAllocated` and `FfTransferred`.
+- A cancelled donation reduces `Amount`, and reduces `Allocated` and `FfAllocated` with what exits have allocated out of the donation.
 - Used for dashboards and reports.
 
 ## What feeds this model

@@ -36,7 +36,10 @@ public abstract class BaseCalculator
             _metaModels,
             new PagingEventRepository(new EventStoreRepository(_eventStore, branchName),
                 branchName, _memoryCache, _pagingOptions),
-            _modelCacheFactory.CreateForBranch(branchName), modelCacheStrategy);
+            _modelCacheFactory.CreateForBranch(branchName), modelCacheStrategy)
+        {
+            OnWriteError = ex => System.Diagnostics.Trace.TraceError($"Writing to the model cache failed: {ex}")
+        };
     }
     
     protected IEnumerable<Event> ParseEvents(string? json)
@@ -96,6 +99,7 @@ public abstract class BaseCalculator
             var response = request.CreateResponse(HttpStatusCode.OK);
             onResponse?.Invoke(response);
             await response.WriteAsJsonAsync(result);
+            await Finish(eventStream);
             return response;
         } 
         catch (Exception ex) when (ex is KeyNotFoundException or JsonException)
@@ -145,22 +149,48 @@ public abstract class BaseCalculator
     
     protected async Task<T> GetModel<T>(EventStream stream)
         where T : class
-        => await stream.Get<T>(await stream.Events.Count());
+        => await SingleFlight(stream, typeof(T).Name, async () => await stream.Get<T>(await stream.Events.Count()));
     protected async Task<D> GetModel<T,K,D>(EventStream stream, K key)
         where T : class, IModel<T,K,D>
         where K : notnull
         where D : class
-        => await stream.Get<T,K,D>(await stream.Events.Count(), key);
+        => await SingleFlight(stream, $"{typeof(T).Name}/{JsonSerializer.Serialize(key)}",
+            async () => await stream.Get<T,K,D>(await stream.Events.Count(), key));
     protected async Task<M> GetCalculatedModel<M,P>(EventStream stream, P param)
-        => await _serviceProvider.GetRequiredService<IModelCalculator<M,P>>().Calculate(await stream.GetLast(), param);
-    
+        => await SingleFlight(stream, $"{typeof(M).Name}({typeof(P).Name})/{JsonSerializer.Serialize(param)}",
+            async () => await _serviceProvider.GetRequiredService<IModelCalculator<M,P>>().Calculate(await stream.GetLast(), param));
+
+    /// <summary>
+    /// Requests for the same thing at the same history share one calculation (see <see cref="Core.SingleFlight"/>):
+    /// on an empty model cache they would all calculate and store the same models. The history is identified by its
+    /// hash, which also covers a prefix or theory events, so only a request with identical content can share.
+    /// </summary>
+    private async Task<R> SingleFlight<R>(EventStream stream, string what, Func<Task<R>> work)
+    {
+        if (_serviceProvider.GetService<Core.SingleFlight>() is not {} flights)
+            return await work();
+        var hash = (await stream.Get<HistoryHash>(await stream.Events.Count())).Hash;
+        return await flights.Run($"{Convert.ToHexString(hash)}|{what}", work);
+    }
 
     protected async Task<M> GetCalculatedModel<M, P>(string branchName, int? baseSequence, IEnumerable<Event>? events, P param)
     {
-        var calculator = _serviceProvider.GetRequiredService<IModelCalculator<M, P>>();
         var str = await GetEventStream(branchName, baseSequence, events);
-        var context = await str.GetLast();
-        return await calculator.Calculate(context, param);
+        var result = await GetCalculatedModel<M, P>(str, param);
+        await Finish(str);
+        return result;
+    }
+
+    /// <summary>Writes what the request calculated to the model cache, awaiting it or not (ModelCacheOptions.SnapshotWrite).</summary>
+    protected async Task Finish(EventStream stream)
+    {
+        var flush = stream.Flush();
+        if (_serviceProvider.GetService<IOptions<ModelCacheOptions>>()?.Value.SnapshotWrite == SnapshotWriteMode.Background)
+        {
+            _ = flush.ContinueWith(_ => { }, TaskContinuationOptions.ExecuteSynchronously);
+            return;
+        }
+        await flush;
     }
     protected async Task<EventStream> GetEventStream(string branchName, int? baseSequence, IEnumerable<Event>? events)
     {
@@ -184,7 +214,9 @@ public abstract class BaseCalculator
     {
         try
         {
-            var data = await GetModel<T>(await GetEventStream(branchName, at, null));
+            var stream = await GetEventStream(branchName, at, null);
+            var data = await GetModel<T>(stream);
+            await Finish(stream);
             var svg = chartGenerator(data);
 
             var response = request.CreateResponse(HttpStatusCode.OK);
@@ -209,7 +241,9 @@ public abstract class BaseCalculator
     {
         try
         {
-            var data = await GetCalculatedModel<M, P>(await GetEventStream(branchName, at, null), param);
+            var stream = await GetEventStream(branchName, at, null);
+            var data = await GetCalculatedModel<M, P>(stream, param);
+            await Finish(stream);
             var svg = chartGenerator(data);
 
             var response = request.CreateResponse(HttpStatusCode.OK);

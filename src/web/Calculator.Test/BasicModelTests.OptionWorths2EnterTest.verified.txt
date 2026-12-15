@@ -2,6 +2,12 @@
   Detail_1: {
     Shares: {
       1: {
+        Charities: [
+          {
+            CharityId: 1,
+            Timestamp: DateTimeOffset_1
+          }
+        ],
         IsEntered: true,
         Share: 10.0,
         Timestamp: DateTimeOffset_1
@@ -11,6 +17,12 @@
   Detail_2: {
     Shares: {
       2: {
+        Charities: [
+          {
+            CharityId: 2,
+            Timestamp: DateTimeOffset_1
+          }
+        ],
         IsEntered: true,
         Share: 5.0,
         Timestamp: DateTimeOffset_1
@@ -26,6 +38,7 @@
   },
   Detail_4: {},
   Header: {
+    Created: 3,
     NumberOfDonations: 3,
     TotalUnentered: 10.0,
     Worths: {

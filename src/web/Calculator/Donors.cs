@@ -70,7 +70,9 @@ public record Donors2(int DonorCount, int DonationCount)
         public Bucket? GetBucket(Donors2 header, string key)
             => GetBucket(key, MaskBits(header));
         private Bucket GetBucket(string key, int maskBits)
-            => new (key.GetNumeric(), maskBits);
+            => new(KeyHash(key), maskBits);
+        public int KeyHash(string key)
+            => key.GetNumeric();
         public IEnumerable<string> GetKeysForEvent(Event e)
             => e switch
             {
